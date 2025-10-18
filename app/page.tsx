@@ -83,40 +83,39 @@ export default function Home() {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Video Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-b from-brown/20 to-brown/40 z-10"></div>
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="w-full h-full object-cover"
-        >
-          <source src="/stock_video_compressed.mp4" type="video/mp4" />
-          {/* Fallback for browsers that don't support video */}
-          <div className="w-full h-full bg-gradient-to-br from-green via-tan to-brown flex items-center justify-center">
-            <div className="text-cream text-center">
-              <Leaf className="w-24 h-24 mx-auto mb-4 opacity-50" />
-              <p className="text-lg opacity-75">Drone Farm Video Background</p>
-              <p className="text-sm opacity-50">Video not supported</p>
-            </div>
-          </div>
-        </video>
-      </div>
-
-      {/* Hero Section */}
+    <div className="relative">
+      {/* Hero Section with Video Background */}
       <motion.section 
         style={{ y, opacity }}
-        className="relative z-20 flex flex-col items-center justify-center min-h-screen text-center px-8"
+        className="relative flex flex-col items-center justify-center min-h-screen text-center px-8 overflow-hidden"
       >
+        {/* Video Background - Only for Hero Section */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-brown/20 to-brown/40 z-10"></div>
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover"
+          >
+            <source src="/stock_video_compressed.mp4" type="video/mp4" />
+            {/* Fallback for browsers that don't support video */}
+            <div className="w-full h-full bg-gradient-to-br from-green via-tan to-brown flex items-center justify-center">
+              <div className="text-cream text-center">
+                <Leaf className="w-24 h-24 mx-auto mb-4 opacity-50" />
+                <p className="text-lg opacity-75">Drone Farm Video Background</p>
+                <p className="text-sm opacity-50">Video not supported</p>
+              </div>
+            </div>
+          </video>
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1 }}
-          className="max-w-4xl mx-auto"
+          className="max-w-4xl mx-auto relative z-20"
         >
           <h1 className="text-6xl md:text-8xl font-bold text-cream mb-6 tracking-tight">
             C.L.I.M.A.
@@ -143,7 +142,7 @@ export default function Home() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5, duration: 1 }}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20"
         >
           <ChevronDown className="w-8 h-8 text-cream animate-bounce" />
         </motion.div>
