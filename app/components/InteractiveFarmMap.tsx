@@ -79,6 +79,7 @@ export default function InteractiveFarmMap({
   const [hover, setHover] = useState<{ x: number; y: number; html: string } | null>(null);
   const [activeField, setActiveField] = useState<Feature<Polygon> | null>(null);
   const [overlayPositions, setOverlayPositions] = useState<Record<string, { left: number; top: number }>>({});
+  const [zoneCardPositions, setZoneCardPositions] = useState<Record<string, { left: number; top: number }>>({});
 
   // helper color ramp for NDVI-like value 0..1
   function ndviColor(v: number) {
@@ -190,7 +191,7 @@ export default function InteractiveFarmMap({
         }
       });
 
-      // Zone labels
+      // Zone labels (hidden - we'll use React cards instead)
       m.addLayer({
         id: 'zone-labels',
         type: 'symbol',
@@ -200,7 +201,8 @@ export default function InteractiveFarmMap({
           'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
           'text-size': 16,
           'text-anchor': 'center',
-          'text-allow-overlap': true
+          'text-allow-overlap': true,
+          'visibility': 'none' // Hide the labels, we'll use React cards
         },
         paint: {
           'text-color': '#ffffff',
@@ -256,6 +258,25 @@ export default function InteractiveFarmMap({
       });
 
       setMapReady(true);
+      
+      // Position zone cards after map loads
+      setTimeout(() => {
+        const m = mapRef.current;
+        if (!m) return;
+        
+        const newPositions: Record<string, { left: number; top: number }> = {};
+        computedGeoJSON.features.forEach((f: any) => {
+          try {
+            const centroid = turfCentroid(f);
+            const [lng, lat] = centroid.geometry.coordinates;
+            const p = m.project([lng, lat]);
+            newPositions[f.properties.id] = { left: p.x, top: p.y };
+          } catch (err) {
+            console.warn('Error positioning zone card:', err);
+          }
+        });
+        setZoneCardPositions(newPositions);
+      }, 100);
     });
 
     // cleanup
@@ -322,6 +343,18 @@ export default function InteractiveFarmMap({
         } catch (err) {}
       });
       if (Object.keys(newPos).length) setOverlayPositions(prev => ({ ...prev, ...newPos }));
+
+      // Update zone card positions
+      const newZonePositions: Record<string, { left: number; top: number }> = {};
+      computedGeoJSON.features.forEach((f: any) => {
+        try {
+          const centroid = turfCentroid(f);
+          const [lng, lat] = centroid.geometry.coordinates;
+          const p = m.project([lng, lat]);
+          newZonePositions[f.properties.id] = { left: p.x, top: p.y };
+        } catch (err) {}
+      });
+      setZoneCardPositions(newZonePositions);
     };
     m.on('move', onMove);
     m.on('zoom', onMove);
@@ -333,6 +366,52 @@ export default function InteractiveFarmMap({
     <div className="relative w-full" style={{ height }}>
       <div ref={containerRef} className="absolute inset-0" style={{ height }} />
 
+
+      {/* Zone Indicator Cards */}
+      {Object.entries(zoneCardPositions).map(([id, pos]) => {
+        const f = (computedGeoJSON.features as any[]).find(ff => String(ff.properties.id) === String(id));
+        if (!f) return null;
+        
+        return (
+          <div key={`zone-${id}`} style={{
+            position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-50%)',
+            zIndex: 50, pointerEvents: 'auto'
+          }}>
+            <div 
+              onClick={() => {
+                // Set active field and position for detailed popup
+                setActiveField(f);
+                setOverlayPositions(prev => ({ ...prev, [f.properties.id]: { left: pos.left, top: pos.top } }));
+              }}
+              style={{ 
+                background: 'rgba(255,255,255,0.95)', 
+                color: '#0b1320', 
+                padding: '8px 12px', 
+                borderRadius: 8, 
+                boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                cursor: 'pointer',
+                border: '2px solid rgba(255,255,255,0.8)',
+                fontSize: 14,
+                fontWeight: 600,
+                minWidth: 80,
+                textAlign: 'center',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,1)';
+                e.currentTarget.style.transform = 'translate(-50%,-50%) scale(1.05)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.95)';
+                e.currentTarget.style.transform = 'translate(-50%,-50%) scale(1)';
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: 700 }}>{f.properties.name}</div>
+              <div style={{ fontSize: 10, opacity: 0.8 }}>{f.properties.acres} acres</div>
+            </div>
+          </div>
+        );
+      })}
 
       {/* hover tooltip (simple) */}
       {hover && (
@@ -348,24 +427,105 @@ export default function InteractiveFarmMap({
         const f = (computedGeoJSON.features as any[]).find(ff => String(ff.properties.id) === String(id));
         if (!f) return null;
         
-        // Generate detailed insights based on zone
-        const zoneInsights = {
-          1: { health: 'Premium', soil: 'Rich loamy soil', recommendation: 'Plant corn immediately', risk: 'Low' },
-          2: { health: 'Good', soil: 'Well-drained clay loam', recommendation: 'Apply nitrogen fertilizer', risk: 'Low' },
-          3: { health: 'Average', soil: 'Sandy loam with compaction', recommendation: 'Install drainage tiles', risk: 'Medium' },
-          4: { health: 'Poor', soil: 'Heavy clay with poor drainage', recommendation: 'Emergency soil treatment', risk: 'High' },
-          5: { health: 'Premium', soil: 'Rich organic soil', recommendation: 'Perfect for tomatoes', risk: 'Low' }
+        // Generate detailed insights based on zone and current month
+        const currentNDVI = Number(f.properties._ndvi_display);
+        const monthName = monthlyData[monthIndex]?.month || 'January';
+        
+        // Dynamic insights based on NDVI and season
+        const getZoneInsight = (zoneId: number, ndvi: number, month: string) => {
+          const seasonalData = {
+            'Jan': { activity: 'Dormant Season', focus: 'Planning' },
+            'Feb': { activity: 'Dormant Season', focus: 'Soil Prep' },
+            'Mar': { activity: 'Planting Season', focus: 'Early Planting' },
+            'Apr': { activity: 'Planting Season', focus: 'Main Planting' },
+            'May': { activity: 'Growing Season', focus: 'Growth Monitoring' },
+            'Jun': { activity: 'Growing Season', focus: 'Health Check' },
+            'Jul': { activity: 'Stress Season', focus: 'Stress Management' },
+            'Aug': { activity: 'Harvest Season', focus: 'Early Harvest' },
+            'Sep': { activity: 'Harvest Season', focus: 'Main Harvest' },
+            'Oct': { activity: 'Post-Harvest', focus: 'Soil Testing' },
+            'Nov': { activity: 'Dormant Season', focus: 'Winter Prep' },
+            'Dec': { activity: 'Dormant Season', focus: 'Planning' }
+          };
+          
+          const season = seasonalData[month as keyof typeof seasonalData] || seasonalData['Jan'];
+          
+          // Determine health and recommendations based on NDVI and season
+          let health, risk, recommendation, soil;
+          
+          if (ndvi > 0.7) {
+            health = 'Premium';
+            risk = 'Low';
+            if (month === 'Mar' || month === 'Apr') {
+              recommendation = 'Plant corn immediately - optimal conditions';
+            } else if (month === 'Jul' || month === 'Aug') {
+              recommendation = 'Harvest ready - excellent yield potential';
+            } else {
+              recommendation = 'Maintain current practices - excellent health';
+            }
+          } else if (ndvi > 0.5) {
+            health = 'Good';
+            risk = 'Low';
+            if (month === 'Mar' || month === 'Apr') {
+              recommendation = 'Apply nitrogen fertilizer before planting';
+            } else if (month === 'May' || month === 'Jun') {
+              recommendation = 'Monitor growth - consider additional nutrients';
+            } else {
+              recommendation = 'Good conditions - continue current management';
+            }
+          } else if (ndvi > 0.3) {
+            health = 'Average';
+            risk = 'Medium';
+            if (month === 'Mar' || month === 'Apr') {
+              recommendation = 'Install drainage tiles before planting';
+            } else if (month === 'Jul' || month === 'Aug') {
+              recommendation = 'Watch for stress - consider early harvest';
+            } else {
+              recommendation = 'Address soil issues - needs attention';
+            }
+          } else {
+            health = 'Poor';
+            risk = 'High';
+            if (month === 'Mar' || month === 'Apr') {
+              recommendation = 'Emergency soil treatment required';
+            } else if (month === 'Jul' || month === 'Aug') {
+              recommendation = 'Harvest immediately - crop at risk';
+            } else {
+              recommendation = 'Major soil restoration needed';
+            }
+          }
+          
+          // Soil types based on zone
+          const soilTypes = {
+            1: 'Rich loamy soil with excellent drainage',
+            2: 'Well-drained clay loam with good structure',
+            3: 'Sandy loam with some compaction issues',
+            4: 'Heavy clay with poor drainage',
+            5: 'Rich organic soil with perfect drainage'
+          };
+          
+          soil = soilTypes[zoneId as keyof typeof soilTypes] || soilTypes[1];
+          
+          return { health, risk, recommendation, soil, season: season.activity, focus: season.focus };
         };
         
-        const insight = zoneInsights[f.properties.id as keyof typeof zoneInsights] || zoneInsights[1];
+        const insight = getZoneInsight(f.properties.id, currentNDVI, monthName);
         
         return (
           <div key={id} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-120%)',
             zIndex: 70, pointerEvents: 'auto'
           }}>
-            <div style={{ width: 280, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)' }}>
+            <div style={{ width: 320, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)' }}>
               <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>{f.properties.name}</div>
+              
+              {/* Season Info */}
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Current Season</div>
+                <div style={{ fontSize: 12, opacity: 0.9, background: 'rgba(255,255,255,0.1)', padding: 6, borderRadius: 6 }}>
+                  {monthName} 2024 • {insight.season} • Focus: {insight.focus}
+                </div>
+              </div>
               
               {/* Health Status */}
               <div style={{ marginBottom: 12 }}>

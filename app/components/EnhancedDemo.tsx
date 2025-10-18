@@ -548,25 +548,60 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
 
             {/* Clean Map View - No Overlay Panels */}
             <div className="relative z-10 h-full flex flex-col">
-              {/* CTA Buttons - Top Right */}
+              {/* Close Button - Top Left */}
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="absolute top-6 right-6 z-20 flex gap-4"
+                className="absolute top-6 left-6 z-20"
               >
                 <button
                   onClick={onClose}
-                  className="bg-green hover:bg-brown text-cream px-8 py-3 rounded-full text-lg font-semibold transition-colors shadow-lg"
-                >
-                  Start Your Free Trial
-                </button>
-                <button
-                  onClick={onClose}
-                  className="bg-cream border-2 border-brown text-brown hover:bg-brown hover:text-cream px-6 py-3 rounded-full text-lg font-semibold transition-colors"
+                  className="bg-cream border-2 border-brown text-brown hover:bg-brown hover:text-cream px-6 py-3 rounded-full text-lg font-semibold transition-colors shadow-lg"
                 >
                   Close Demo
                 </button>
+              </motion.div>
+
+              {/* 1-Year Simulation Slider - Bottom */}
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20"
+              >
+                <div className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg shadow-lg">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <Calendar className="w-5 h-5 text-cream" />
+                      <h3 className="text-lg font-bold text-cream">1-Year Simulation</h3>
+                    </div>
+                    <div className="text-sm text-cream/75">
+                      {monthlyData[timeSlider].month} 2024
+                    </div>
+                  </div>
+                  
+                  <div className="relative">
+                    <input
+                      type="range"
+                      min="0"
+                      max="11"
+                      value={timeSlider}
+                      onChange={(e) => setTimeSlider(parseInt(e.target.value))}
+                      className="w-full h-3 bg-cream/20 rounded-lg appearance-none cursor-pointer slider"
+                      style={{
+                        background: `linear-gradient(to right, #10b981 0%, #10b981 ${(timeSlider / 11) * 100}%, #6b7280 ${(timeSlider / 11) * 100}%, #6b7280 100%)`
+                      }}
+                    />
+                    <div className="flex justify-between text-xs text-cream/75 mt-3">
+                      {monthlyData.map((_, index) => (
+                        <span key={index} className={`${index === timeSlider ? 'font-bold text-green' : ''} transition-colors`}>
+                          {monthlyData[index].month.slice(0, 3)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </motion.div>
             </div>
 
