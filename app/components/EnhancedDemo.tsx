@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun, BarChart3, Droplets, Zap, Calendar, Clock } from 'lucide-react';
-import MapboxMap from './MapboxMap';
+import InteractiveFarmMap from './InteractiveFarmMap';
 
 interface EnhancedDemoProps {
   onClose: () => void;
@@ -525,13 +525,23 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
             exit={{ opacity: 0, y: -20 }}
             className="w-full h-full bg-gray-900 relative overflow-hidden"
           >
-            {/* Full-Screen 3D Map Background */}
+            {/* Full-Screen Interactive Farm Map Background */}
             <div className="absolute inset-0 z-0">
               <div className="w-full h-full bg-gray-900">
-                <MapboxMap 
-                  timeSlider={timeSlider}
-                  monthlyData={monthlyData}
-                  selectedLocation={selectedLocation}
+                <InteractiveFarmMap 
+                  height="100vh"
+                  initialMonth={timeSlider}
+                  monthlyData={monthlyData.map(month => ({
+                    month: month.month,
+                    zoneValues: month.zoneColors.map(color => {
+                      // Convert Tailwind color classes to NDVI values
+                      if (color.includes('green')) return 0.7 + Math.random() * 0.2; // 0.7-0.9
+                      if (color.includes('yellow')) return 0.4 + Math.random() * 0.3; // 0.4-0.7
+                      if (color.includes('red')) return 0.1 + Math.random() * 0.3; // 0.1-0.4
+                      if (color.includes('gray')) return 0.2 + Math.random() * 0.2; // 0.2-0.4
+                      return 0.5; // default
+                    })
+                  }))}
                 />
               </div>
             </div>

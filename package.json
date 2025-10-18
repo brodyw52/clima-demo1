@@ -8,12 +8,16 @@
     "start": "next start"
   },
   "dependencies": {
+    "@turf/centroid": "^7.2.0",
+    "@turf/helpers": "^7.2.0",
     "framer-motion": "^12.23.24",
     "lucide-react": "^0.546.0",
     "mapbox-gl": "^3.15.0",
     "next": "15.5.6",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "react-map-gl": "^8.1.0",
+    "turf": "^3.0.14"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
