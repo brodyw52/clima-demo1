@@ -365,6 +365,25 @@ export default function InteractiveFarmMap({
   return (
     <div className="relative w-full" style={{ height }}>
       <div ref={containerRef} className="absolute inset-0" style={{ height }} />
+      
+      {/* Click outside to close popup */}
+      {Object.keys(overlayPositions).length > 0 && (
+        <div 
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 60,
+            pointerEvents: 'auto'
+          }}
+          onClick={() => {
+            setActiveField(null);
+            setOverlayPositions({});
+          }}
+        />
+      )}
 
 
       {/* Zone Indicator Cards */}
@@ -375,10 +394,13 @@ export default function InteractiveFarmMap({
         return (
           <div key={`zone-${id}`} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-50%)',
-            zIndex: 50, pointerEvents: 'auto'
+            zIndex: 65, pointerEvents: 'auto'
           }}>
             <div 
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Zone card clicked:', f.properties.name);
                 // Set active field and position for detailed popup
                 setActiveField(f);
                 setOverlayPositions(prev => ({ ...prev, [f.properties.id]: { left: pos.left, top: pos.top } }));
@@ -395,7 +417,8 @@ export default function InteractiveFarmMap({
                 fontWeight: 600,
                 minWidth: 80,
                 textAlign: 'center',
-                transition: 'all 0.2s ease'
+                transition: 'all 0.2s ease',
+                userSelect: 'none'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'rgba(255,255,255,1)';
@@ -514,10 +537,39 @@ export default function InteractiveFarmMap({
         return (
           <div key={id} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-120%)',
-            zIndex: 70, pointerEvents: 'auto'
+            zIndex: 80, pointerEvents: 'auto'
           }}>
-            <div style={{ width: 320, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)' }}>
-              <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>{f.properties.name}</div>
+            <div style={{ width: 320, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)', position: 'relative' }}>
+              {/* Close Button */}
+              <button
+                onClick={() => {
+                  setActiveField(null);
+                  setOverlayPositions(prev => {
+                    const newPos = { ...prev };
+                    delete newPos[f.properties.id];
+                    return newPos;
+                  });
+                }}
+                style={{
+                  position: 'absolute',
+                  top: 8,
+                  right: 8,
+                  background: 'rgba(255,255,255,0.2)',
+                  border: 'none',
+                  color: '#fff',
+                  width: 24,
+                  height: 24,
+                  borderRadius: '50%',
+                  cursor: 'pointer',
+                  fontSize: 16,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                ×
+              </button>
+              <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8, paddingRight: 32 }}>{f.properties.name}</div>
               
               {/* Season Info */}
               <div style={{ marginBottom: 12 }}>
