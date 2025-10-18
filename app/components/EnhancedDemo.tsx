@@ -568,7 +568,7 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20"
+                className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10"
               >
                 <div className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg shadow-lg">
                   <div className="flex items-center justify-between mb-4">

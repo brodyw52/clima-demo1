@@ -375,7 +375,7 @@ export default function InteractiveFarmMap({
             left: 0,
             right: 0,
             bottom: 0,
-            zIndex: 60,
+            zIndex: 105,
             pointerEvents: 'auto'
           }}
           onClick={() => {
@@ -394,7 +394,7 @@ export default function InteractiveFarmMap({
         return (
           <div key={`zone-${id}`} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-50%)',
-            zIndex: 65, pointerEvents: 'auto'
+            zIndex: 100, pointerEvents: 'auto'
           }}>
             <div 
               onClick={(e) => {
@@ -537,7 +537,7 @@ export default function InteractiveFarmMap({
         return (
           <div key={id} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-120%)',
-            zIndex: 80, pointerEvents: 'auto'
+            zIndex: 110, pointerEvents: 'auto'
           }}>
             <div style={{ width: 320, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)', position: 'relative' }}>
               {/* Close Button */}
