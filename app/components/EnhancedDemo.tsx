@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun } from 'lucide-react';
+import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun, BarChart3, Droplets, Zap } from 'lucide-react';
 
 interface EnhancedDemoProps {
   onClose: () => void;
@@ -439,11 +439,11 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                     <DollarSign className="w-8 h-8 text-green" />
                     <TrendingUp className="w-6 h-6 text-green" />
                   </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Total Savings</h3>
+                  <h3 className="text-lg font-semibold text-brown mb-2">Cost Savings</h3>
                   <div className="text-3xl font-bold text-brown mb-1">
-                    ${Math.floor(Math.random() * 200000 + 80000).toLocaleString()}
+                    ${Math.floor(Math.random() * 150000 + 120000).toLocaleString()}
                   </div>
-                  <p className="text-green text-sm">+{Math.floor(Math.random() * 15 + 25)}% vs last year</p>
+                  <p className="text-green text-sm">Fertilizer & irrigation optimization</p>
                 </motion.div>
 
                 <motion.div
@@ -458,9 +458,9 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                   </div>
                   <h3 className="text-lg font-semibold text-brown mb-2">Yield Increase</h3>
                   <div className="text-3xl font-bold text-brown mb-1">
-                    +{Math.floor(Math.random() * 25 + 15)}%
+                    +{Math.floor(Math.random() * 20 + 18)}%
                   </div>
-                  <p className="text-green text-sm">Crop production</p>
+                  <p className="text-green text-sm">Optimal crop placement</p>
                 </motion.div>
 
                 <motion.div
@@ -471,13 +471,13 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 >
                   <div className="flex items-center justify-between mb-4">
                     <Shield className="w-8 h-8 text-green" />
-                    <TrendingUp className="w-6 h-6 text-green" />
+                    <CheckCircle className="w-6 h-6 text-green" />
                   </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Risk Reduction</h3>
+                  <h3 className="text-lg font-semibold text-brown mb-2">Disaster Warnings</h3>
                   <div className="text-3xl font-bold text-brown mb-1">
-                    -{Math.floor(Math.random() * 30 + 20)}%
+                    {Math.floor(Math.random() * 8 + 12)} days
                   </div>
-                  <p className="text-green text-sm">Weather losses</p>
+                  <p className="text-green text-sm">Average advance notice</p>
                 </motion.div>
 
                 <motion.div
@@ -488,77 +488,94 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 >
                   <div className="flex items-center justify-between mb-4">
                     <Satellite className="w-8 h-8 text-tan" />
-                    <CheckCircle className="w-6 h-6 text-green" />
+                    <BarChart3 className="w-6 h-6 text-green" />
                   </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Alerts Sent</h3>
+                  <h3 className="text-lg font-semibold text-brown mb-2">Soil Zones</h3>
                   <div className="text-3xl font-bold text-brown mb-1">
-                    {Math.floor(Math.random() * 50 + 25)}
+                    {Math.floor(Math.random() * 15 + 8)}
                   </div>
-                  <p className="text-green text-sm">This season</p>
+                  <p className="text-green text-sm">Mapped & analyzed</p>
                 </motion.div>
               </div>
 
               {/* Charts and Data Section */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                {/* Weather Forecast Chart */}
+                {/* NASA Weather Forecast */}
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.8 }}
                   className="bg-cream border-2 border-green rounded-xl p-6"
                 >
-                  <h3 className="text-xl font-bold text-brown mb-4">7-Day Weather Forecast</h3>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Satellite className="w-6 h-6 text-green" />
+                    <h3 className="text-xl font-bold text-brown">NASA Weather Forecast</h3>
+                  </div>
                   <div className="space-y-3">
-                    {['Today', 'Tomorrow', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'].map((day, index) => (
-                      <div key={day} className="flex items-center justify-between p-3 bg-green/10 rounded-lg">
-                        <span className="text-brown font-medium">{day}</span>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-green/20 rounded-full flex items-center justify-center">
-                            <Sun className="w-4 h-4 text-green" />
+                    {[
+                      { day: 'Today', temp: '78°F', condition: 'Clear', risk: 'Low', icon: Sun },
+                      { day: 'Tomorrow', temp: '82°F', condition: 'Sunny', risk: 'Low', icon: Sun },
+                      { day: 'Day 3', temp: '75°F', condition: 'Cloudy', risk: 'Medium', icon: AlertTriangle },
+                      { day: 'Day 4', temp: '68°F', condition: 'Rain', risk: 'High', icon: Droplets },
+                      { day: 'Day 5', temp: '71°F', condition: 'Overcast', risk: 'Medium', icon: AlertTriangle },
+                      { day: 'Day 6', temp: '79°F', condition: 'Clear', risk: 'Low', icon: Sun },
+                      { day: 'Day 7', temp: '85°F', condition: 'Hot', risk: 'Medium', icon: Sun }
+                    ].map((item, index) => {
+                      const IconComponent = item.icon;
+                      const riskColor = item.risk === 'Low' ? 'text-green' : item.risk === 'Medium' ? 'text-tan' : 'text-red-500';
+                      return (
+                        <div key={item.day} className="flex items-center justify-between p-3 bg-green/10 rounded-lg">
+                          <span className="text-brown font-medium">{item.day}</span>
+                          <div className="flex items-center gap-3">
+                            <IconComponent className="w-4 h-4 text-brown" />
+                            <span className="text-brown text-sm">{item.temp}</span>
+                            <span className="text-brown text-sm">{item.condition}</span>
+                            <span className={`text-sm font-medium ${riskColor}`}>{item.risk}</span>
                           </div>
-                          <span className="text-brown text-sm">72°F</span>
-                          <span className="text-green text-sm font-medium">Optimal</span>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </motion.div>
 
-                {/* Field Health Status */}
+                {/* Soil Zone Analysis */}
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.9 }}
                   className="bg-cream border-2 border-tan rounded-xl p-6"
                 >
-                  <h3 className="text-xl font-bold text-brown mb-4">Field Health Status</h3>
+                  <div className="flex items-center gap-2 mb-4">
+                    <MapPin className="w-6 h-6 text-tan" />
+                    <h3 className="text-xl font-bold text-brown">Soil Zone Analysis</h3>
+                  </div>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-brown">Field A (North)</span>
+                      <span className="text-brown">Zone 1 - Premium Soil</span>
                       <div className="flex items-center gap-2">
                         <div className="w-3 h-3 bg-green rounded-full"></div>
-                        <span className="text-green text-sm font-medium">Excellent</span>
+                        <span className="text-green text-sm font-medium">Corn, Soybeans</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-brown">Field B (South)</span>
+                      <span className="text-brown">Zone 2 - Good Soil</span>
                       <div className="flex items-center gap-2">
                         <div className="w-3 h-3 bg-tan rounded-full"></div>
-                        <span className="text-tan text-sm font-medium">Good</span>
+                        <span className="text-tan text-sm font-medium">Wheat, Barley</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-brown">Field C (East)</span>
+                      <span className="text-brown">Zone 3 - Average Soil</span>
                       <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-green rounded-full"></div>
-                        <span className="text-green text-sm font-medium">Excellent</span>
+                        <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <span className="text-yellow-600 text-sm font-medium">Cover Crops</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-brown">Field D (West)</span>
+                      <span className="text-brown">Zone 4 - Poor Soil</span>
                       <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-tan rounded-full"></div>
-                        <span className="text-tan text-sm font-medium">Good</span>
+                        <div className="w-3 h-3 bg-red-400 rounded-full"></div>
+                        <span className="text-red-600 text-sm font-medium">Avoid Planting</span>
                       </div>
                     </div>
                   </div>
@@ -572,30 +589,41 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 transition={{ delay: 1.0 }}
                 className="bg-cream border-2 border-green rounded-xl p-6 mb-6"
               >
-                <h3 className="text-xl font-bold text-brown mb-4">Recent C.L.I.M.A. Alerts</h3>
+                <div className="flex items-center gap-2 mb-4">
+                  <Zap className="w-6 h-6 text-green" />
+                  <h3 className="text-xl font-bold text-brown">Real-Time C.L.I.M.A. Alerts</h3>
+                </div>
                 <div className="space-y-3">
                   <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
                     <AlertTriangle className="w-5 h-5 text-tan mt-0.5" />
                     <div>
-                      <p className="text-brown font-medium">Weather Alert: Heavy Rain Expected</p>
-                      <p className="text-brown text-sm opacity-75">Recommend harvesting Field A within 48 hours</p>
-                      <p className="text-green text-xs">2 hours ago</p>
+                      <p className="text-brown font-medium">🚨 Weather Disaster Alert</p>
+                      <p className="text-brown text-sm opacity-75">Heavy rain expected in 72 hours - harvest Zone 1 crops by tomorrow</p>
+                      <p className="text-green text-xs">2 hours ago • GSC-TOPS-53 (MERRA/AS)</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
                     <Leaf className="w-5 h-5 text-green mt-0.5" />
                     <div>
-                      <p className="text-brown font-medium">Irrigation Optimization</p>
-                      <p className="text-brown text-sm opacity-75">Reduce watering by 15% on Field B - soil moisture optimal</p>
-                      <p className="text-green text-xs">5 hours ago</p>
+                      <p className="text-brown font-medium">💧 Irrigation Optimization</p>
+                      <p className="text-brown text-sm opacity-75">Zone 2 soil moisture optimal - reduce watering by 20% to save $2,400</p>
+                      <p className="text-green text-xs">5 hours ago • HSEG Analysis</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
-                    <Shield className="w-5 h-5 text-green mt-0.5" />
+                    <MapPin className="w-5 h-5 text-tan mt-0.5" />
                     <div>
-                      <p className="text-brown font-medium">Disease Prevention</p>
-                      <p className="text-brown text-sm opacity-75">Apply fungicide to Field C - high humidity detected</p>
-                      <p className="text-green text-xs">1 day ago</p>
+                      <p className="text-brown font-medium">🌱 Crop Planning Update</p>
+                      <p className="text-brown text-sm opacity-75">Zone 3 ready for wheat planting - optimal soil conditions detected</p>
+                      <p className="text-green text-xs">1 day ago • HSEG + MERRA/AS</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
+                    <TrendingUp className="w-5 h-5 text-green mt-0.5" />
+                    <div>
+                      <p className="text-brown font-medium">💰 Profit Forecast</p>
+                      <p className="text-brown text-sm opacity-75">Zone 1 projected to generate $45,000 profit this season</p>
+                      <p className="text-green text-xs">2 days ago • Combined Analysis</p>
                     </div>
                   </div>
                 </div>
@@ -616,7 +644,10 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 </button>
                 <button
                   onClick={onClose}
-                  className="bg-cream border-2 border-brown text-brown hover:bg-brown hover:text-cream px-8 py-4 rounded-full text-lg font-semibold transition-colors"
+                  className="bg-cream border-2 border-brown text-brown hover:bg-brown px-8 py-4 rounded-full text-lg font-semibold transition-colors"
+                  style={{ '--hover-text-color': '#F7F3E8' } as React.CSSProperties}
+                  onMouseEnter={(e) => e.currentTarget.style.color = '#F7F3E8'}
+                  onMouseLeave={(e) => e.currentTarget.style.color = '#5B3C22'}
                 >
                   Close Demo
                 </button>

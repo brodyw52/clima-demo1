@@ -11,7 +11,7 @@ export default function Home() {
   const [selectedPersona, setSelectedPersona] = useState<string | null>(null);
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '50%']);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
 
   const personas = [
     {
@@ -166,9 +166,9 @@ export default function Home() {
               className="bg-cream p-6 rounded-xl border border-tan"
             >
               <AlertTriangle className="w-12 h-12 text-brown mb-4" />
-              <h3 className="text-xl font-semibold text-brown mb-3">Weather Patterns Changing</h3>
+              <h3 className="text-xl font-semibold text-brown mb-3">Weather Disasters</h3>
               <p className="text-brown">
-                Climate volatility increases every year, making traditional farming methods unreliable.
+                Droughts, floods, heat waves, frost, and storms destroy crops with no advance warning. Farmers lose entire seasons overnight.
               </p>
             </motion.div>
 
@@ -177,9 +177,9 @@ export default function Home() {
               className="bg-cream p-6 rounded-xl border border-tan"
             >
               <TrendingUp className="w-12 h-12 text-brown mb-4" />
-              <h3 className="text-xl font-semibold text-brown mb-3">Thin Margins</h3>
+              <h3 className="text-xl font-semibold text-brown mb-3">Wasted Resources</h3>
               <p className="text-brown">
-                Farmers juggle crop selection, fertility, irrigation, and weather risk with volatile profits.
+                Planting wrong crops in poor soil zones, over-fertilizing, and poor irrigation timing wastes money on areas that won't yield.
               </p>
             </motion.div>
 
@@ -188,17 +188,17 @@ export default function Home() {
               className="bg-cream p-6 rounded-xl border border-tan"
             >
               <Shield className="w-12 h-12 text-brown mb-4" />
-              <h3 className="text-xl font-semibold text-brown mb-3">Fragmented Tools</h3>
+              <h3 className="text-xl font-semibold text-brown mb-3">No Unified System</h3>
               <p className="text-brown">
-                Scattered across imagery viewers, weather apps, and spreadsheets with no unified action plan.
+                Scattered across imagery viewers, weather apps, and spreadsheets with no single action plan or field scoring system.
               </p>
             </motion.div>
           </div>
 
           <div className="text-center">
             <p className="text-2xl text-brown font-semibold mb-4">
-              The Solution: A unified system that scores each field, explains why, 
-              and recommends planting & input moves backed by NASA imaging + climate signals.
+              The Solution: NASA-powered system that scores each field, explains why, 
+              and recommends planting & input moves backed by satellite imaging + climate signals.
             </p>
           </div>
         </div>
@@ -216,101 +216,157 @@ export default function Home() {
             How It Works
           </h2>
           <p className="text-xl text-brown mb-16 text-center max-w-3xl mx-auto">
-            Our NASA-powered technology processes vast amounts of data to deliver actionable insights for your farm
+            Our NASA-powered technology combines patented algorithms with real-time data to deliver comprehensive farm intelligence
           </p>
           
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            {/* Step 1: Data Collection */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+            {/* Feature 1: Soil Quality Mapping */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-cream rounded-2xl p-6 border-t-4 border-green shadow-lg text-center"
+            >
+              <div className="flex justify-center mb-3">
+                <MapPin className="w-12 h-12 text-brown" />
+              </div>
+              <h3 className="text-lg font-bold text-brown mb-3">Soil Quality Mapping</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <Satellite className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Satellite Images</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <MapPin className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Zone Mapping</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Color Maps</span>
+                </div>
+              </div>
+              <div className="bg-tan/20 p-2 rounded-lg mt-4">
+                <p className="text-brown text-xs font-semibold">GSC-TOPS-14 (HSEG)</p>
+              </div>
+            </motion.div>
+
+            {/* Feature 2: Crop Planning & Fertility */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="relative"
+              className="bg-cream rounded-2xl p-6 border-t-4 border-green shadow-lg text-center"
             >
-              <div className="bg-cream rounded-t-3xl p-8 border-t-4 border-green shadow-lg">
-                <div className="flex items-center justify-center mb-6">
-                  <div className="w-16 h-16 bg-green rounded-full flex items-center justify-center text-cream text-2xl font-bold">
-                    1
-                  </div>
+              <div className="flex justify-center mb-3">
+                <Leaf className="w-12 h-12 text-brown" />
+              </div>
+              <h3 className="text-lg font-bold text-brown mb-3">Crop Planning</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <Leaf className="w-4 h-4 text-brown" />
+                  <span className="text-brown">What to Plant</span>
                 </div>
-                
-                <div className="text-center mb-6">
-                  <div className="flex items-center justify-center gap-4 mb-4">
-                    <Satellite className="w-8 h-8 text-green" />
-                    <Globe className="w-8 h-8 text-tan" />
-                    <Database className="w-8 h-8 text-green" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-brown mb-3">Collect Data</h3>
-                  <p className="text-brown leading-relaxed">
-                    We gather satellite imagery, weather patterns, soil data, and crop information from NASA and other sources to create a comprehensive view of your fields.
-                  </p>
+                <div className="flex items-center justify-center gap-2">
+                  <MapPin className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Where to Plant</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <Droplets className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Fertilizer Amount</span>
                 </div>
               </div>
-              
-              {/* Arrow */}
-              <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
-                <ArrowRight className="w-8 h-8 text-green" />
+              <div className="bg-tan/20 p-2 rounded-lg mt-4">
+                <p className="text-brown text-xs font-semibold">HSEG + MERRA/AS</p>
               </div>
             </motion.div>
 
-            {/* Step 2: AI Processing */}
+            {/* Feature 3: Weather Disaster Prediction */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="bg-cream rounded-2xl p-6 border-t-4 border-green shadow-lg text-center"
+            >
+              <div className="flex justify-center mb-3">
+                <AlertTriangle className="w-12 h-12 text-brown" />
+              </div>
+              <h3 className="text-lg font-bold text-brown mb-3">Disaster Prediction</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <Droplets className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Floods</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <Sun className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Droughts</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <Snowflake className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Frost</span>
+                </div>
+              </div>
+              <div className="bg-tan/20 p-2 rounded-lg mt-4">
+                <p className="text-brown text-xs font-semibold">GSC-TOPS-53 (MERRA/AS)</p>
+              </div>
+            </motion.div>
+
+            {/* Feature 4: Real-Time Alerts */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="relative"
+              className="bg-cream rounded-2xl p-6 border-t-4 border-green shadow-lg text-center"
             >
-              <div className="bg-cream rounded-t-3xl p-8 border-t-4 border-green shadow-lg">
-                <div className="flex items-center justify-center mb-6">
-                  <div className="w-16 h-16 bg-green rounded-full flex items-center justify-center text-cream text-2xl font-bold">
-                    2
-                  </div>
+              <div className="flex justify-center mb-3">
+                <Zap className="w-12 h-12 text-brown" />
+              </div>
+              <h3 className="text-lg font-bold text-brown mb-3">Real-Time Alerts</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <Globe className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Text Alerts</span>
                 </div>
-                
-                <div className="text-center mb-6">
-                  <div className="flex items-center justify-center gap-4 mb-4">
-                    <Brain className="w-8 h-8 text-green" />
-                    <Zap className="w-8 h-8 text-tan" />
-                    <BarChart3 className="w-8 h-8 text-green" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-brown mb-3">AI Analysis</h3>
-                  <p className="text-brown leading-relaxed">
-                    Advanced machine learning algorithms process the data to identify patterns, predict risks, and generate field-specific recommendations for optimal crop management.
-                  </p>
+                <div className="flex items-center justify-center gap-2">
+                  <Database className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Timing</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <ArrowRight className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Actions</span>
                 </div>
               </div>
-              
-              {/* Arrow */}
-              <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
-                <ArrowRight className="w-8 h-8 text-green" />
+              <div className="bg-tan/20 p-2 rounded-lg mt-4">
+                <p className="text-brown text-xs font-semibold">HSEG + MERRA/AS</p>
               </div>
             </motion.div>
 
-            {/* Step 3: Actionable Insights */}
+            {/* Feature 5: Profit & Revenue Planning */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="relative"
+              transition={{ delay: 0.5 }}
+              className="bg-cream rounded-2xl p-6 border-t-4 border-green shadow-lg text-center md:col-span-2 lg:col-span-1"
             >
-              <div className="bg-cream rounded-t-3xl p-8 border-t-4 border-green shadow-lg">
-                <div className="flex items-center justify-center mb-6">
-                  <div className="w-16 h-16 bg-green rounded-full flex items-center justify-center text-cream text-2xl font-bold">
-                    3
-                  </div>
+              <div className="flex justify-center mb-3">
+                <TrendingUp className="w-12 h-12 text-brown" />
+              </div>
+              <h3 className="text-lg font-bold text-brown mb-3">Profit Planning</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Yield Estimates</span>
                 </div>
-                
-                <div className="text-center mb-6">
-                  <div className="flex items-center justify-center gap-4 mb-4">
-                    <Leaf className="w-8 h-8 text-green" />
-                    <TrendingUp className="w-8 h-8 text-tan" />
-                    <Shield className="w-8 h-8 text-green" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-brown mb-3">Get Results</h3>
-                  <p className="text-brown leading-relaxed">
-                    Receive clear, actionable recommendations for planting schedules, irrigation timing, disease prevention, and disaster preparedness tailored to your specific fields and conditions.
-                  </p>
+                <div className="flex items-center justify-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Profit/Loss</span>
                 </div>
+                <div className="flex items-center justify-center gap-2">
+                  <MapPin className="w-4 h-4 text-brown" />
+                  <span className="text-brown">Field Planning</span>
+                </div>
+              </div>
+              <div className="bg-tan/20 p-2 rounded-lg mt-4">
+                <p className="text-brown text-xs font-semibold">Both Patents</p>
               </div>
             </motion.div>
           </div>
