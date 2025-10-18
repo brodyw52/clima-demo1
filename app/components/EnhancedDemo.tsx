@@ -2,7 +2,8 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun, BarChart3, Droplets, Zap } from 'lucide-react';
+import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun, BarChart3, Droplets, Zap, Calendar, Clock } from 'lucide-react';
+import MapboxMap from './MapboxMap';
 
 interface EnhancedDemoProps {
   onClose: () => void;
@@ -16,6 +17,8 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
   const [typewriterText, setTypewriterText] = useState('');
   const [showOptions, setShowOptions] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState('');
+  const [timeSlider, setTimeSlider] = useState(0);
+  const [showPopup, setShowPopup] = useState(false);
 
   const personas = [
     { name: 'Maria Rodriguez', icon: '👩‍🌾', color: 'text-tan', bgColor: 'bg-cream', borderColor: 'border-tan' },
@@ -31,6 +34,119 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
     'West Texas',
     'Central Iowa',
     'Western Kansas'
+  ];
+
+
+  // Farm zones data - Algorithmically segmented
+  const farmZones = [
+    { id: 1, name: 'Zone 1', quality: 'Premium', color: 'bg-green', crop: 'Corn', area: '120 acres' },
+    { id: 2, name: 'Zone 2', quality: 'Good', color: 'bg-tan', crop: 'Soybeans', area: '95 acres' },
+    { id: 3, name: 'Zone 3', quality: 'Good', color: 'bg-tan', crop: 'Wheat', area: '110 acres' },
+    { id: 4, name: 'Zone 4', quality: 'Average', color: 'bg-yellow-400', crop: 'Cover Crop', area: '85 acres' },
+    { id: 5, name: 'Zone 5', quality: 'Poor', color: 'bg-red-400', crop: 'Avoid', area: '60 acres' },
+    { id: 6, name: 'Zone 6', quality: 'Average', color: 'bg-yellow-400', crop: 'Barley', area: '75 acres' },
+    { id: 7, name: 'Zone 7', quality: 'Premium', color: 'bg-green', crop: 'Corn', area: '35 acres' },
+    { id: 8, name: 'Zone 8', quality: 'Poor', color: 'bg-red-400', crop: 'Avoid', area: '25 acres' }
+  ];
+
+  // Time-based suggestions and alerts with dynamic zone colors
+  const monthlyData = [
+    { 
+      month: 'January', 
+      suggestions: ['Plan crop rotation', 'Order seeds'], 
+      alerts: ['Frost risk low'], 
+      weather: 'Cold',
+      zoneColors: ['bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400'],
+      dataType: 'Dormant Season'
+    },
+    { 
+      month: 'February', 
+      suggestions: ['Prepare soil zones', 'Check irrigation'], 
+      alerts: ['Late frost possible'], 
+      weather: 'Cold',
+      zoneColors: ['bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400'],
+      dataType: 'Dormant Season'
+    },
+    { 
+      month: 'March', 
+      suggestions: ['Begin planting Zone 1-2', 'Apply fertilizer'], 
+      alerts: ['Optimal planting window'], 
+      weather: 'Mild',
+      zoneColors: ['bg-green-500', 'bg-green-400', 'bg-yellow-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-green-500', 'bg-gray-400'],
+      dataType: 'Planting Progress'
+    },
+    { 
+      month: 'April', 
+      suggestions: ['Plant Zone 3-4', 'Monitor soil moisture'], 
+      alerts: ['Rain expected'], 
+      weather: 'Rainy',
+      zoneColors: ['bg-green-600', 'bg-green-500', 'bg-green-400', 'bg-yellow-500', 'bg-gray-400', 'bg-yellow-400', 'bg-green-600', 'bg-gray-400'],
+      dataType: 'Planting Progress'
+    },
+    { 
+      month: 'May', 
+      suggestions: ['Complete planting', 'Start irrigation'], 
+      alerts: ['Drought risk increasing'], 
+      weather: 'Warm',
+      zoneColors: ['bg-green-600', 'bg-green-500', 'bg-green-500', 'bg-yellow-500', 'bg-red-400', 'bg-yellow-500', 'bg-green-600', 'bg-red-400'],
+      dataType: 'Crop Health'
+    },
+    { 
+      month: 'June', 
+      suggestions: ['Monitor crop health', 'Adjust irrigation'], 
+      alerts: ['Heat stress possible'], 
+      weather: 'Hot',
+      zoneColors: ['bg-green-500', 'bg-green-400', 'bg-yellow-500', 'bg-yellow-400', 'bg-red-500', 'bg-yellow-400', 'bg-green-500', 'bg-red-500'],
+      dataType: 'Crop Health'
+    },
+    { 
+      month: 'July', 
+      suggestions: ['Harvest Zone 1 early', 'Apply pest control'], 
+      alerts: ['Storm warning'], 
+      weather: 'Hot',
+      zoneColors: ['bg-green-400', 'bg-yellow-500', 'bg-yellow-400', 'bg-red-400', 'bg-red-500', 'bg-red-400', 'bg-green-400', 'bg-red-500'],
+      dataType: 'Stress Levels'
+    },
+    { 
+      month: 'August', 
+      suggestions: ['Harvest Zone 2-3', 'Prepare storage'], 
+      alerts: ['Hurricane season'], 
+      weather: 'Hot',
+      zoneColors: ['bg-yellow-500', 'bg-yellow-400', 'bg-red-400', 'bg-red-500', 'bg-red-600', 'bg-red-500', 'bg-yellow-500', 'bg-red-600'],
+      dataType: 'Stress Levels'
+    },
+    { 
+      month: 'September', 
+      suggestions: ['Complete harvest', 'Plant cover crops'], 
+      alerts: ['Early frost risk'], 
+      weather: 'Mild',
+      zoneColors: ['bg-yellow-400', 'bg-red-400', 'bg-red-500', 'bg-red-600', 'bg-gray-400', 'bg-red-600', 'bg-yellow-400', 'bg-gray-400'],
+      dataType: 'Harvest Status'
+    },
+    { 
+      month: 'October', 
+      suggestions: ['Soil testing', 'Plan next season'], 
+      alerts: ['Frost warning'], 
+      weather: 'Cool',
+      zoneColors: ['bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400'],
+      dataType: 'Post-Harvest'
+    },
+    { 
+      month: 'November', 
+      suggestions: ['Winter preparation', 'Equipment maintenance'], 
+      alerts: ['Freeze possible'], 
+      weather: 'Cold',
+      zoneColors: ['bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400'],
+      dataType: 'Dormant Season'
+    },
+    { 
+      month: 'December', 
+      suggestions: ['Review analytics', 'Order supplies'], 
+      alerts: ['Winter storm watch'], 
+      weather: 'Cold',
+      zoneColors: ['bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400', 'bg-gray-400'],
+      dataType: 'Dormant Season'
+    }
   ];
 
   const typewriterMessages = {
@@ -205,6 +321,7 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
   };
 
 
+
   return (
     <div className="fixed inset-0 z-50 bg-cream">
       <AnimatePresence mode="wait">
@@ -351,6 +468,7 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
           </motion.div>
         )}
 
+
         {currentStep === 'story' && (
           <motion.div
             key="story"
@@ -405,236 +523,267 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="w-full h-full bg-cream overflow-y-auto p-6"
+            className="w-full h-full bg-gray-900 relative overflow-hidden"
           >
-            <div className="max-w-7xl mx-auto">
-              {/* Dashboard Header */}
+            {/* Full-Screen 3D Map Background */}
+            <div className="absolute inset-0 z-0">
+              <div className="w-full h-full bg-gray-900">
+                <MapboxMap 
+                  timeSlider={timeSlider}
+                  monthlyData={monthlyData}
+                  selectedLocation={selectedLocation}
+                />
+              </div>
+            </div>
+
+            {/* Overlay Data Panels */}
+            <div className="relative z-10 p-6 h-full flex flex-col">
+              {/* Top Weather Bar */}
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-green rounded-xl p-6 mb-6"
+                className="flex items-center justify-between mb-4 p-4 bg-brown/90 backdrop-blur-sm rounded-lg"
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h1 className="text-3xl font-bold text-cream mb-2">C.L.I.M.A. Dashboard</h1>
-                    <p className="text-cream opacity-90">{selectedName} • {selectedLocation}</p>
+                <div className="flex items-center gap-4">
+                  <div className="bg-cream text-brown px-4 py-2 rounded-lg">
+                    <div className="text-sm font-medium">Now</div>
+                    <div className="text-lg font-bold">Partly Cloudy</div>
+                    <div className="text-sm">72°F</div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-cream">Live</div>
-                    <div className="text-cream opacity-75 text-sm">Real-time monitoring</div>
+                  <div className="flex gap-3 text-cream text-sm">
+                    <div>Precipitation: 0.3 mm</div>
+                    <div>Humidity: 44%</div>
+                    <div>Clouds: 3%</div>
+                    <div>Wind: 1 m/s ↑</div>
                   </div>
                 </div>
+                <button className="bg-cream text-brown px-4 py-2 rounded-lg font-medium">
+                  After
+                </button>
               </motion.div>
 
-              {/* Key Metrics Row */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="bg-cream border-2 border-green rounded-xl p-6"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <DollarSign className="w-8 h-8 text-green" />
-                    <TrendingUp className="w-6 h-6 text-green" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Cost Savings</h3>
-                  <div className="text-3xl font-bold text-brown mb-1">
-                    ${Math.floor(Math.random() * 150000 + 120000).toLocaleString()}
-                  </div>
-                  <p className="text-green text-sm">Fertilizer & irrigation optimization</p>
-                </motion.div>
+              {/* Floating Data Panels */}
+              <div className="flex-1 relative">
+                {/* Left Side Panels */}
+                <div className="absolute left-0 top-0 space-y-4 w-80">
+                  {/* Growth Stages Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, x: -50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <h3 className="font-semibold">Growth stages</h3>
+                      <div className="w-4 h-4 bg-cream/20 rounded-full flex items-center justify-center text-xs">i</div>
+                    </div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-2 h-2 bg-green rounded-full"></div>
+                      <div className="w-2 h-2 bg-green rounded-full"></div>
+                      <div className="w-2 h-2 bg-green rounded-full"></div>
+                      <div className="w-2 h-2 bg-cream/30 rounded-full"></div>
+                      <div className="w-2 h-2 bg-cream/30 rounded-full"></div>
+                    </div>
+                    <div className="text-xs text-cream/75 mb-2">Start date: 2024-01-15</div>
+                    <div className="flex items-center gap-2 text-sm">
+                      <button className="text-cream/75">←</button>
+                      <span className="text-xs">BBCH 41-50 Development of harvestable vegetative plant parts</span>
+                      <button className="text-cream/75">→</button>
+                    </div>
+                  </motion.div>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="bg-cream border-2 border-tan rounded-xl p-6"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <Leaf className="w-8 h-8 text-tan" />
-                    <TrendingUp className="w-6 h-6 text-tan" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Yield Increase</h3>
-                  <div className="text-3xl font-bold text-brown mb-1">
-                    +{Math.floor(Math.random() * 20 + 18)}%
-                  </div>
-                  <p className="text-green text-sm">Optimal crop placement</p>
-                </motion.div>
+                  {/* Activities Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, x: -50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <h3 className="font-semibold mb-3">Activities:</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-green rounded"></div>
+                        <span>Harvesting (15 Jan - 18 Jan)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-tan rounded"></div>
+                        <span>Spraying (20 Jan - 22 Jan)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-green rounded"></div>
+                        <span>Tillage (25 Jan - 28 Jan)</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="bg-cream border-2 border-green rounded-xl p-6"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <Shield className="w-8 h-8 text-green" />
-                    <CheckCircle className="w-6 h-6 text-green" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Disaster Warnings</h3>
-                  <div className="text-3xl font-bold text-brown mb-1">
-                    {Math.floor(Math.random() * 8 + 12)} days
-                  </div>
-                  <p className="text-green text-sm">Average advance notice</p>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                  className="bg-cream border-2 border-tan rounded-xl p-6"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <Satellite className="w-8 h-8 text-tan" />
-                    <BarChart3 className="w-6 h-6 text-green" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-brown mb-2">Soil Zones</h3>
-                  <div className="text-3xl font-bold text-brown mb-1">
-                    {Math.floor(Math.random() * 15 + 8)}
-                  </div>
-                  <p className="text-green text-sm">Mapped & analyzed</p>
-                </motion.div>
-              </div>
-
-              {/* Charts and Data Section */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                {/* NASA Weather Forecast */}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.8 }}
-                  className="bg-cream border-2 border-green rounded-xl p-6"
-                >
-                  <div className="flex items-center gap-2 mb-4">
-                    <Satellite className="w-6 h-6 text-green" />
-                    <h3 className="text-xl font-bold text-brown">NASA Weather Forecast</h3>
-                  </div>
-                  <div className="space-y-3">
-                    {[
-                      { day: 'Today', temp: '78°F', condition: 'Clear', risk: 'Low', icon: Sun },
-                      { day: 'Tomorrow', temp: '82°F', condition: 'Sunny', risk: 'Low', icon: Sun },
-                      { day: 'Day 3', temp: '75°F', condition: 'Cloudy', risk: 'Medium', icon: AlertTriangle },
-                      { day: 'Day 4', temp: '68°F', condition: 'Rain', risk: 'High', icon: Droplets },
-                      { day: 'Day 5', temp: '71°F', condition: 'Overcast', risk: 'Medium', icon: AlertTriangle },
-                      { day: 'Day 6', temp: '79°F', condition: 'Clear', risk: 'Low', icon: Sun },
-                      { day: 'Day 7', temp: '85°F', condition: 'Hot', risk: 'Medium', icon: Sun }
-                    ].map((item, index) => {
-                      const IconComponent = item.icon;
-                      const riskColor = item.risk === 'Low' ? 'text-green' : item.risk === 'Medium' ? 'text-tan' : 'text-red-500';
-                      return (
-                        <div key={item.day} className="flex items-center justify-between p-3 bg-green/10 rounded-lg">
-                          <span className="text-brown font-medium">{item.day}</span>
-                          <div className="flex items-center gap-3">
-                            <IconComponent className="w-4 h-4 text-brown" />
-                            <span className="text-brown text-sm">{item.temp}</span>
-                            <span className="text-brown text-sm">{item.condition}</span>
-                            <span className={`text-sm font-medium ${riskColor}`}>{item.risk}</span>
-                          </div>
+                {/* Center Panels */}
+                <div className="absolute left-1/2 top-0 transform -translate-x-1/2 space-y-4 w-80">
+                  {/* Variable Rate Application Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, y: -50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <h3 className="font-semibold mb-3">Variable rate application</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 bg-green rounded-full"></div>
+                          <span>Higher vegetation</span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
+                        <span>70</span>
+                      </div>
+                      <div className="text-xs text-cream/75">42.09 ha/79.41% • Average NDVI: 0.82</div>
+                      
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 bg-tan rounded-full"></div>
+                          <span>Zone 3</span>
+                        </div>
+                        <span>80</span>
+                      </div>
+                      <div className="text-xs text-cream/75">4.29 ha/8.10% • Average NDVI: 0.7</div>
+                      
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                          <span>Lower vegetation</span>
+                        </div>
+                        <span>20</span>
+                      </div>
+                      <div className="text-xs text-cream/75">6.62 ha/12.49% • Average NDVI: 0.5</div>
+                      
+                      <div className="border-t border-cream/20 pt-2 mt-2">
+                        <div className="text-xs">Total inputs (VRA): 2,513.5 UOM</div>
+                      </div>
+                    </div>
+                  </motion.div>
 
-                {/* Soil Zone Analysis */}
+                  {/* Risk Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, y: -50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <h3 className="font-semibold">Indices risk:</h3>
+                      <span className="text-red-400 font-bold">High</span>
+                      <AlertTriangle className="w-4 h-4 text-red-400" />
+                    </div>
+                    <div className="text-xs text-cream/75 mb-2">Change period: 18 Jan 2024 (21%) → 20 Jan 2024 (34%)</div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">NDVI</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">0.75</span>
+                        <span className="text-red-400 text-xs">-0.30 ↓</span>
+                        <span className="text-sm">0.45</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Right Side Panels */}
+                <div className="absolute right-0 top-0 space-y-4 w-80">
+                  {/* NDVI Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.7 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <h3 className="font-semibold mb-3">NDVI:</h3>
+                    <div className="text-3xl font-bold mb-2">0.7</div>
+                    <div className="flex items-center gap-1 mb-2">
+                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+                      <div className="w-3 h-3 bg-green-600 rounded-full border-2 border-cream"></div>
+                    </div>
+                    <div className="text-xs text-cream/75">Optimal vegetation health</div>
+                  </motion.div>
+
+                  {/* Key Metrics Panel */}
+                  <motion.div
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.8 }}
+                    className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg"
+                  >
+                    <h3 className="font-semibold mb-3">Farm Metrics</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Soil Health:</span>
+                        <span className="text-green font-bold">87%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Crop Types:</span>
+                        <span className="text-tan font-bold">6</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Yield Potential:</span>
+                        <span className="text-green font-bold">+12%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Risk Level:</span>
+                        <span className="text-red-400 font-bold">Medium</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Bottom Time Slider */}
                 <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.9 }}
-                  className="bg-cream border-2 border-tan rounded-xl p-6"
+                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-4xl"
                 >
-                  <div className="flex items-center gap-2 mb-4">
-                    <MapPin className="w-6 h-6 text-tan" />
-                    <h3 className="text-xl font-bold text-brown">Soil Zone Analysis</h3>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-brown">Zone 1 - Premium Soil</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-green rounded-full"></div>
-                        <span className="text-green text-sm font-medium">Corn, Soybeans</span>
+                  <div className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <Calendar className="w-5 h-5 text-cream" />
+                        <h3 className="text-lg font-bold text-cream">Temporal Analysis</h3>
+                      </div>
+                      <div className="text-sm text-cream/75">
+                        Drag to analyze seasonal changes
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-brown">Zone 2 - Good Soil</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-tan rounded-full"></div>
-                        <span className="text-tan text-sm font-medium">Wheat, Barley</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-brown">Zone 3 - Average Soil</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
-                        <span className="text-yellow-600 text-sm font-medium">Cover Crops</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-brown">Zone 4 - Poor Soil</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 bg-red-400 rounded-full"></div>
-                        <span className="text-red-600 text-sm font-medium">Avoid Planting</span>
+                    
+                    <div className="relative">
+                      <input
+                        type="range"
+                        min="0"
+                        max="11"
+                        value={timeSlider}
+                        onChange={(e) => setTimeSlider(parseInt(e.target.value))}
+                        className="w-full h-3 bg-cream/20 rounded-lg appearance-none cursor-pointer slider"
+                        style={{
+                          background: `linear-gradient(to right, #10b981 0%, #10b981 ${(timeSlider / 11) * 100}%, #6b7280 ${(timeSlider / 11) * 100}%, #6b7280 100%)`
+                        }}
+                      />
+                      <div className="flex justify-between text-xs text-cream/75 mt-3">
+                        {monthlyData.map((_, index) => (
+                          <span key={index} className={`${index === timeSlider ? 'font-bold text-green' : ''} transition-colors`}>
+                            {monthlyData[index].month.slice(0, 3)}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </div>
                 </motion.div>
               </div>
-
-              {/* Recent Alerts */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.0 }}
-                className="bg-cream border-2 border-green rounded-xl p-6 mb-6"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <Zap className="w-6 h-6 text-green" />
-                  <h3 className="text-xl font-bold text-brown">Real-Time C.L.I.M.A. Alerts</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
-                    <AlertTriangle className="w-5 h-5 text-tan mt-0.5" />
-                    <div>
-                      <p className="text-brown font-medium">🚨 Weather Disaster Alert</p>
-                      <p className="text-brown text-sm opacity-75">Heavy rain expected in 72 hours - harvest Zone 1 crops by tomorrow</p>
-                      <p className="text-green text-xs">2 hours ago • GSC-TOPS-53 (MERRA/AS)</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
-                    <Leaf className="w-5 h-5 text-green mt-0.5" />
-                    <div>
-                      <p className="text-brown font-medium">💧 Irrigation Optimization</p>
-                      <p className="text-brown text-sm opacity-75">Zone 2 soil moisture optimal - reduce watering by 20% to save $2,400</p>
-                      <p className="text-green text-xs">5 hours ago • HSEG Analysis</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
-                    <MapPin className="w-5 h-5 text-tan mt-0.5" />
-                    <div>
-                      <p className="text-brown font-medium">🌱 Crop Planning Update</p>
-                      <p className="text-brown text-sm opacity-75">Zone 3 ready for wheat planting - optimal soil conditions detected</p>
-                      <p className="text-green text-xs">1 day ago • HSEG + MERRA/AS</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3 p-3 bg-green/10 rounded-lg">
-                    <TrendingUp className="w-5 h-5 text-green mt-0.5" />
-                    <div>
-                      <p className="text-brown font-medium">💰 Profit Forecast</p>
-                      <p className="text-brown text-sm opacity-75">Zone 1 projected to generate $45,000 profit this season</p>
-                      <p className="text-green text-xs">2 days ago • Combined Analysis</p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
 
               {/* CTA */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2 }}
-                className="text-center"
+                transition={{ delay: 1.0 }}
+                className="text-center mt-8"
               >
                 <button
                   onClick={onClose}
@@ -653,6 +802,213 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 </button>
               </motion.div>
             </div>
+
+            {/* Detailed Information Popup */}
+            {showPopup && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+                onClick={() => setShowPopup(false)}
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  className="bg-cream rounded-xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto border-2 border-brown"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-brown">
+                      {currentQuestion === 'soil-health' && 'Soil Health Analysis'}
+                      {currentQuestion === 'crop-identification' && 'Crop Identification'}
+                      {currentQuestion === 'weather-predictions' && 'Weather Predictions'}
+                    </h2>
+                    <button
+                      onClick={() => setShowPopup(false)}
+                      className="text-brown hover:text-brown opacity-75 hover:opacity-100 text-2xl"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {currentQuestion === 'soil-health' && (
+                    <div className="space-y-6">
+                      <div className="bg-green/10 p-4 rounded-lg">
+                        <h3 className="text-lg font-semibold text-green mb-2">Overall Soil Health: 87%</h3>
+                        <p className="text-brown">
+                          Your farm's soil health has improved by 12% compared to last season. The HSEG algorithm analyzed 
+                          8 distinct zones based on satellite imagery, soil composition, and vegetation patterns.
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <h4 className="text-lg font-semibold text-brown">Zone-by-Zone Breakdown:</h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {[
+                            { zone: 'Zone 1', type: 'Premium', health: 95, soil: 'Rich loamy soil with excellent drainage', crops: 'Perfect for corn and soybeans', organic: '4.2%', color: 'green' },
+                            { zone: 'Zone 2', type: 'Good', health: 87, soil: 'Well-drained clay loam', crops: 'Suitable for wheat and barley', organic: '3.1%', color: 'yellow' },
+                            { zone: 'Zone 3', type: 'Average', health: 72, soil: 'Sandy loam with some compaction', crops: 'Best for cover crops', organic: '2.3%', color: 'orange' },
+                            { zone: 'Zone 4', type: 'Poor', health: 45, soil: 'Heavy clay with poor drainage', crops: 'Needs soil restoration', organic: '1.1%', color: 'red' },
+                            { zone: 'Zone 5', type: 'Good', health: 83, soil: 'Clay loam with good structure', crops: 'Ideal for soybeans and corn', organic: '2.8%', color: 'yellow' },
+                            { zone: 'Zone 6', type: 'Average', health: 68, soil: 'Sandy clay with moderate drainage', crops: 'Suitable for cover crops', organic: '2.1%', color: 'orange' },
+                            { zone: 'Zone 7', type: 'Premium', health: 91, soil: 'Rich organic soil with perfect drainage', crops: 'Excellent for tomatoes and peppers', organic: '4.5%', color: 'green' },
+                            { zone: 'Zone 8', type: 'Poor', health: 38, soil: 'Compacted clay with severe drainage issues', crops: 'Avoid planting - needs major restoration', organic: '0.8%', color: 'red' }
+                          ].map((item, index) => {
+                            const colorClasses = {
+                              green: 'bg-green/10',
+                              yellow: 'bg-yellow-100',
+                              orange: 'bg-orange-100',
+                              red: 'bg-red-100'
+                            };
+                            const textColors = {
+                              green: 'text-green-600',
+                              yellow: 'text-yellow-600',
+                              orange: 'text-orange-600',
+                              red: 'text-red-600'
+                            };
+                            
+                            return (
+                              <div key={item.zone} className={`p-4 rounded-lg ${colorClasses[item.color as keyof typeof colorClasses]}`}>
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="font-semibold">{item.zone} - {item.type}</span>
+                                  <span className={`font-bold ${textColors[item.color as keyof typeof textColors]}`}>{item.health}%</span>
+                                </div>
+                                <p className="text-sm text-brown mb-1">{item.soil}. {item.crops}.</p>
+                                <p className="text-xs text-brown opacity-75">Organic matter: {item.organic}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <h4 className="font-semibold text-blue-800 mb-2">Immediate Action Plan:</h4>
+                        <ul className="text-sm text-blue-700 space-y-1">
+                          <li>• <strong>Zone 1 & 7:</strong> Plant corn/tomatoes immediately - perfect conditions</li>
+                          <li>• <strong>Zone 4 & 8:</strong> Emergency soil treatment - apply 2 tons compost per acre</li>
+                          <li>• <strong>Zone 3 & 6:</strong> Install drainage tiles before next rain (Day 4)</li>
+                          <li>• <strong>Zone 2 & 5:</strong> Apply nitrogen fertilizer this week for optimal growth</li>
+                          <li>• <strong>All Zones:</strong> Test soil pH monthly and adjust with lime if needed</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentQuestion === 'crop-identification' && (
+                    <div className="space-y-6">
+                      <div className="bg-tan/10 p-4 rounded-lg">
+                        <h3 className="text-lg font-semibold text-tan mb-2">Crop Identification: 6 Types Detected</h3>
+                        <p className="text-brown">
+                          Our satellite analysis has identified 6 different crop types across your farm zones. 
+                          The system uses advanced image recognition to distinguish between crop varieties.
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <h4 className="text-lg font-semibold text-brown">Detected Crops:</h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="p-4 bg-green/10 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Corn</span>
+                              <span className="text-green-600 font-bold">Zone 1, 2</span>
+                            </div>
+                            <p className="text-sm text-brown">Mature corn plants detected with 95% confidence</p>
+                          </div>
+                          
+                          <div className="p-4 bg-yellow-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Soybeans</span>
+                              <span className="text-yellow-600 font-bold">Zone 1</span>
+                            </div>
+                            <p className="text-sm text-brown">Soybean fields identified with 92% confidence</p>
+                          </div>
+                          
+                          <div className="p-4 bg-orange-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Wheat</span>
+                              <span className="text-orange-600 font-bold">Zone 2</span>
+                            </div>
+                            <p className="text-sm text-brown">Winter wheat detected with 88% confidence</p>
+                          </div>
+                          
+                          <div className="p-4 bg-blue-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Cover Crops</span>
+                              <span className="text-blue-600 font-bold">Zone 3</span>
+                            </div>
+                            <p className="text-sm text-brown">Mixed cover crop blend with 85% confidence</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-green-50 p-4 rounded-lg">
+                        <h4 className="font-semibold text-green-800 mb-2">Next Update:</h4>
+                        <p className="text-sm text-green-700">
+                          Satellite imagery is updated every 2 hours. The next crop identification scan will occur at 3:45 PM.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentQuestion === 'weather-predictions' && (
+                    <div className="space-y-6">
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <h3 className="text-lg font-semibold text-blue-800 mb-2">7-Day Weather Forecast</h3>
+                        <p className="text-gray-700">
+                          NASA's MERRA/AS system provides detailed weather predictions for your exact farm coordinates. 
+                          Current conditions: 72°F, partly cloudy.
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <h4 className="text-lg font-semibold text-gray-800">Upcoming Weather Events:</h4>
+                        
+                        <div className="space-y-3">
+                          <div className="p-4 bg-yellow-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Rain Expected</span>
+                              <span className="text-yellow-600 font-bold">3 days</span>
+                            </div>
+                            <p className="text-sm text-gray-600">0.8 inches of rain predicted. Consider delaying planting in Zone 3.</p>
+                          </div>
+                          
+                          <div className="p-4 bg-orange-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Temperature Drop</span>
+                              <span className="text-orange-600 font-bold">5 days</span>
+                            </div>
+                            <p className="text-sm text-gray-600">Overnight low of 45°F. Protect sensitive crops in Zone 1.</p>
+                          </div>
+                          
+                          <div className="p-4 bg-green-100 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold">Optimal Conditions</span>
+                              <span className="text-green-600 font-bold">Next 2 days</span>
+                            </div>
+                            <p className="text-sm text-gray-600">Perfect weather for fertilizer application in all zones.</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <h4 className="font-semibold text-blue-800 mb-2">Climate Trends:</h4>
+                        <ul className="text-sm text-blue-700 space-y-1">
+                          <li>• 15% above average rainfall this month</li>
+                          <li>• Soil moisture levels optimal for current crops</li>
+                          <li>• No extreme weather events predicted</li>
+                          <li>• Growing season extended by 8 days this year</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+
+                </motion.div>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
