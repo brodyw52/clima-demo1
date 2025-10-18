@@ -23,32 +23,70 @@ const SAMPLE_FIELDS: FeatureCollection = {
     {
       type: 'Feature',
       id: 1,
-      properties: { id: 1, name: 'Field A', ndvi: 0.78, acres: 120, crop: 'Corn', pattern: false },
+      properties: { 
+        id: 1, 
+        name: 'Zone 1', 
+        ndvi: 0.78, 
+        acres: 120, 
+        crop: 'Corn', 
+        pattern: false,
+        soilHealth: 95,
+        yieldPotential: '+18%',
+        riskLevel: 'Low',
+        recommendations: ['Plant corn immediately', 'Apply nitrogen fertilizer', 'Monitor soil moisture']
+      },
       geometry: { type: 'Polygon', coordinates: [[[-95.72,37.095],[-95.71,37.095],[-95.71,37.105],[-95.72,37.105],[-95.72,37.095]]] }
     },
     {
       type: 'Feature',
       id: 2,
-      properties: { id: 2, name: 'Field B', ndvi: 0.42, acres: 85, crop: 'Soy', pattern: true },
+      properties: { 
+        id: 2, 
+        name: 'Zone 2', 
+        ndvi: 0.42, 
+        acres: 85, 
+        crop: 'Soy', 
+        pattern: true,
+        soilHealth: 87,
+        yieldPotential: '+12%',
+        riskLevel: 'Medium',
+        recommendations: ['Plant soybeans', 'Check drainage', 'Apply phosphorus']
+      },
       geometry: { type: 'Polygon', coordinates: [[[-95.705,37.095],[-95.695,37.095],[-95.695,37.105],[-95.705,37.105],[-95.705,37.095]]] }
     },
     {
       type: 'Feature',
       id: 3,
-      properties: { id: 3, name: 'Field C', ndvi: 0.62, acres: 60, crop: 'Wheat', pattern: false },
+      properties: { 
+        id: 3, 
+        name: 'Zone 3', 
+        ndvi: 0.62, 
+        acres: 60, 
+        crop: 'Wheat', 
+        pattern: false,
+        soilHealth: 72,
+        yieldPotential: '+8%',
+        riskLevel: 'Medium',
+        recommendations: ['Plant winter wheat', 'Improve drainage', 'Add organic matter']
+      },
       geometry: { type: 'Polygon', coordinates: [[[-95.72,37.08],[-95.71,37.08],[-95.71,37.09],[-95.72,37.09],[-95.72,37.08]]] }
     },
     {
       type: 'Feature',
       id: 4,
-      properties: { id: 4, name: 'Field D', ndvi: 0.35, acres: 95, crop: 'Cotton', pattern: true },
+      properties: { 
+        id: 4, 
+        name: 'Zone 4', 
+        ndvi: 0.35, 
+        acres: 95, 
+        crop: 'Cover Crop', 
+        pattern: true,
+        soilHealth: 45,
+        yieldPotential: '-5%',
+        riskLevel: 'High',
+        recommendations: ['Plant cover crops', 'Emergency soil treatment', 'Install drainage tiles']
+      },
       geometry: { type: 'Polygon', coordinates: [[[-95.71,37.08],[-95.70,37.08],[-95.70,37.09],[-95.71,37.09],[-95.71,37.08]]] }
-    },
-    {
-      type: 'Feature',
-      id: 5,
-      properties: { id: 5, name: 'Field E', ndvi: 0.89, acres: 75, crop: 'Alfalfa', pattern: false },
-      geometry: { type: 'Polygon', coordinates: [[[-95.695,37.08],[-95.685,37.08],[-95.685,37.09],[-95.695,37.09],[-95.695,37.08]]] }
     }
   ]
 };
@@ -140,30 +178,14 @@ export default function InteractiveFarmMap({
         m.addLayer({ id: 'monthly-cog-layer', source: 'monthly-cog', type: 'raster', paint: { 'raster-opacity': 0.45 } }, undefined);
       }
 
-      // fill layer (uses per-feature property _fill)
+      // fill layer - transparent by default (no colors)
       m.addLayer({
         id: 'fields-fill',
         type: 'fill',
         source: 'fields',
         paint: {
-          'fill-color': ['get', '_fill'],
-          'fill-opacity': 0.55
-        }
-      });
-
-      // overlay pattern for features with pattern property = true
-      m.addLayer({
-        id: 'fields-pattern',
-        type: 'fill',
-        source: 'fields',
-        paint: {
-          'fill-pattern': 'hatch',
-          'fill-opacity': [
-            'case',
-            ['==', ['get', 'pattern'], true],
-            0.45,
-            0
-          ]
+          'fill-color': 'rgba(255, 255, 255, 0)',
+          'fill-opacity': 0
         }
       });
 
@@ -206,13 +228,12 @@ export default function InteractiveFarmMap({
       });
 
       // interactivity
-      // hover
+      // hover - show simple zone info
       m.on('mousemove', 'fields-fill', (e) => {
         if (!e.features || !e.features.length) return;
         const f = e.features[0];
         const props = f.properties || {};
-        const coordinates = e.lngLat;
-        const html = `<div style="font-size:13px;font-family:Inter,system-ui;"><strong>${props.name}</strong><br/>NDVI: ${Number(props._ndvi_display).toFixed(2)} • ${props.acres} acres</div>`;
+        const html = `<div style="font-size:13px;font-family:Inter,system-ui;"><strong>${props.name}</strong><br/>${props.acres} acres • ${props.crop}</div>`;
         setHover({ x: (e.point.x + 12), y: (e.point.y - 8), html });
         // highlight via feature state
         try { if (f.id) { m.setFeatureState({ source: 'fields', id: f.id as any }, { hover: true }); } } catch (err) {}
@@ -225,7 +246,7 @@ export default function InteractiveFarmMap({
         featList.forEach(ff => { try { m.setFeatureState({ source: 'fields', id: ff.id }, { hover: false }); } catch (err) {} });
       });
 
-      // click: show anchored React card by computing screen position of centroid
+      // click: show detailed zone insights
       m.on('click', 'fields-fill', (e) => {
         if (!e.features || !e.features.length) return;
         const f = e.features[0] as any;
@@ -303,6 +324,9 @@ export default function InteractiveFarmMap({
         } catch (err) {}
       });
       if (Object.keys(newPos).length) setOverlayPositions(prev => ({ ...prev, ...newPos }));
+      
+      // Force re-render of zone cards
+      setOverlayPositions(prev => ({ ...prev }));
     };
     m.on('move', onMove);
     m.on('zoom', onMove);
@@ -331,47 +355,137 @@ export default function InteractiveFarmMap({
         }} dangerouslySetInnerHTML={{ __html: hover.html }} />
       )}
 
-      {/* anchored React overlay card for active field */}
+      {/* Zone cards - show by default for all zones */}
+      {computedGeoJSON.features.map((f: any) => {
+        const centroid = turfCentroid(f);
+        const [lng, lat] = centroid.geometry.coordinates;
+        const p = mapRef.current ? mapRef.current.project([lng, lat]) : { x: 0, y: 0 };
+        
+        return (
+          <div key={f.properties.id} style={{
+            position: 'absolute', left: p.x, top: p.y, transform: 'translate(-50%,-120%)',
+            zIndex: 60, pointerEvents: 'auto'
+          }}>
+            <div style={{ 
+              width: 80, 
+              height: 80, 
+              background: 'rgba(255,255,255,0.95)', 
+              color: '#0b1320', 
+              padding: 8, 
+              borderRadius: 12, 
+              boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              border: '2px solid #16a34a'
+            }}
+            onClick={() => {
+              setActiveField(f);
+              setOverlayPositions(prev => ({ ...prev, [f.properties.id]: { left: p.x, top: p.y } }));
+            }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: '#16a34a' }}>{f.properties.name}</div>
+              <div style={{ fontSize: 10, opacity: 0.7, textAlign: 'center' }}>{f.properties.acres} acres</div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Detailed insights card for clicked zone */}
       {Object.entries(overlayPositions).map(([id, pos]) => {
         const f = (computedGeoJSON.features as any[]).find(ff => String(ff.properties.id) === String(id));
         if (!f) return null;
         return (
-          <div key={id} style={{
+          <div key={`detail-${id}`} style={{
             position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-120%)',
             zIndex: 70, pointerEvents: 'auto'
           }}>
-            <div style={{ width: 220, background: '#0b1320', color: '#fff', padding: 12, borderRadius: 10, boxShadow: '0 8px 24px rgba(2,6,23,0.6)' }}>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>{f.properties.name}</div>
-              <div style={{ fontSize: 12, opacity: 0.85, marginTop: 6 }}>
-                NDVI: <strong>{Number(f.properties._ndvi_display).toFixed(2)}</strong><br />
-                Acres: {f.properties.acres} • Crop: {f.properties.crop}
+            <div style={{ 
+              width: 280, 
+              background: '#0b1320', 
+              color: '#fff', 
+              padding: 16, 
+              borderRadius: 12, 
+              boxShadow: '0 8px 24px rgba(2,6,23,0.6)',
+              border: '1px solid #16a34a'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <div style={{ fontSize: 16, fontWeight: 700 }}>{f.properties.name} Insights</div>
+                <button 
+                  onClick={() => setOverlayPositions(prev => {
+                    const newPos = { ...prev };
+                    delete newPos[id];
+                    return newPos;
+                  })}
+                  style={{ 
+                    background: 'none', 
+                    border: 'none', 
+                    color: '#fff', 
+                    fontSize: 18, 
+                    cursor: 'pointer',
+                    opacity: 0.7
+                  }}
+                >
+                  ×
+                </button>
               </div>
-              <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                <button onClick={() => alert('Open VRA export for ' + f.properties.name)} style={{ flex: 1, background: '#16a34a', border: 'none', padding: '6px 8px', borderRadius: 6, color: '#fff' }}>VRA</button>
-                <button onClick={() => alert('Open tasks for ' + f.properties.name)} style={{ flex: 1, background: '#fff', color: '#0b1320', borderRadius: 6, border: 'none' }}>Tasks</button>
+              
+              <div style={{ fontSize: 12, opacity: 0.85, marginBottom: 12 }}>
+                <div style={{ marginBottom: 4 }}><strong>Size:</strong> {f.properties.acres} acres</div>
+                <div style={{ marginBottom: 4 }}><strong>Recommended Crop:</strong> {f.properties.crop}</div>
+                <div style={{ marginBottom: 4 }}><strong>Soil Health:</strong> {f.properties.soilHealth}%</div>
+                <div style={{ marginBottom: 4 }}><strong>Yield Potential:</strong> {f.properties.yieldPotential}</div>
+                <div style={{ marginBottom: 8 }}><strong>Risk Level:</strong> {f.properties.riskLevel}</div>
+              </div>
+
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, color: '#16a34a' }}>Recommendations:</div>
+                <ul style={{ fontSize: 11, opacity: 0.9, margin: 0, paddingLeft: 16 }}>
+                  {f.properties.recommendations.map((rec: string, idx: number) => (
+                    <li key={idx} style={{ marginBottom: 2 }}>{rec}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button 
+                  onClick={() => alert('Open VRA export for ' + f.properties.name)} 
+                  style={{ 
+                    flex: 1, 
+                    background: '#16a34a', 
+                    border: 'none', 
+                    padding: '8px 12px', 
+                    borderRadius: 6, 
+                    color: '#fff',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  VRA Export
+                </button>
+                <button 
+                  onClick={() => alert('Open tasks for ' + f.properties.name)} 
+                  style={{ 
+                    flex: 1, 
+                    background: '#fff', 
+                    color: '#0b1320', 
+                    borderRadius: 6, 
+                    border: 'none',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Tasks
+                </button>
               </div>
             </div>
           </div>
         );
       })}
 
-      {/* bottom-left time slider */}
-      <div style={{ position: 'absolute', left: 16, bottom: 16, zIndex: 80, background: 'rgba(255,255,255,0.95)', padding: 10, borderRadius: 10 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Temporal Analysis • {monthlyData[monthIndex].month}</div>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, monthlyData.length - 1)}
-          value={monthIndex}
-          onChange={(e) => setMonthIndex(Number(e.target.value))}
-        />
-        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-          <button onClick={() => setMonthIndex(0)} style={{ padding: '6px 8px', borderRadius: 6 }}>Start</button>
-          <button onClick={() => setMonthIndex((i) => Math.max(0, i - 1))} style={{ padding: '6px 8px', borderRadius: 6 }}>◀</button>
-          <button onClick={() => setMonthIndex((i) => Math.min(monthlyData.length - 1, i + 1))} style={{ padding: '6px 8px', borderRadius: 6 }}>▶</button>
-          <button onClick={() => { /* simple play: loop animation */ let idx = monthIndex; const i = setInterval(() => { idx = (idx + 1) % monthlyData.length; setMonthIndex(idx); }, 700); setTimeout(()=>clearInterval(i), monthlyData.length * 700); }} style={{ padding: '6px 8px', borderRadius: 6 }}>Play</button>
-        </div>
-      </div>
 
     </div>
   );
