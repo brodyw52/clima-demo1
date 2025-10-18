@@ -87,14 +87,24 @@ export default function Home() {
       {/* Video Background */}
       <div className="fixed inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-b from-brown/20 to-brown/40 z-10"></div>
-        {/* Placeholder for drone farm video - you'll need to add actual video */}
-        <div className="w-full h-full bg-gradient-to-br from-green via-tan to-brown flex items-center justify-center">
-          <div className="text-cream text-center">
-            <Leaf className="w-24 h-24 mx-auto mb-4 opacity-50" />
-            <p className="text-lg opacity-75">Drone Farm Video Background</p>
-            <p className="text-sm opacity-50">Replace with actual video file</p>
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover"
+        >
+          <source src="/stock_video_compressed.mp4" type="video/mp4" />
+          {/* Fallback for browsers that don't support video */}
+          <div className="w-full h-full bg-gradient-to-br from-green via-tan to-brown flex items-center justify-center">
+            <div className="text-cream text-center">
+              <Leaf className="w-24 h-24 mx-auto mb-4 opacity-50" />
+              <p className="text-lg opacity-75">Drone Farm Video Background</p>
+              <p className="text-sm opacity-50">Video not supported</p>
+            </div>
           </div>
-        </div>
+        </video>
       </div>
 
       {/* Hero Section */}
