@@ -281,18 +281,19 @@ export default function SatelliteResultScreen({ onClose }: SatelliteResultScreen
         userSelect: 'none'
       }}
     >
-      {/* Close Button - Bottom Center */}
+      {/* Back Button - Top Left */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2 }}
-        className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20"
+        className="absolute top-6 left-6 z-20"
       >
         <button
           onClick={onClose}
-          className="bg-cream border-2 border-brown text-brown hover:bg-brown hover:text-cream px-6 py-3 rounded-full text-lg font-semibold transition-colors shadow-lg"
+          className="bg-white/90 backdrop-blur-sm border-2 border-brown text-brown hover:bg-brown hover:text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors shadow-lg flex items-center gap-2"
         >
-          Close Demo
+          <span className="text-lg">←</span>
+          Back
         </button>
       </motion.div>
 
