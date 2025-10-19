@@ -1,9 +1,9 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { MapPin, Leaf, Shield, TrendingUp, AlertTriangle, DollarSign, CheckCircle, Satellite, Sun, BarChart3, Droplets, Zap, Calendar, Clock } from 'lucide-react';
-import InteractiveFarmMap from './InteractiveFarmMap';
+import InteractiveFarmMap, { ZoneCards } from './InteractiveFarmMap';
 
 interface EnhancedDemoProps {
   onClose: () => void;
@@ -19,6 +19,42 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
   const [currentQuestion, setCurrentQuestion] = useState('');
   const [timeSlider, setTimeSlider] = useState(0);
   const [showPopup, setShowPopup] = useState(false);
+  const [zoneCardPositions, setZoneCardPositions] = useState<Record<string, { left: number; top: number }>>({});
+  const [activeField, setActiveField] = useState<any>(null);
+  const [overlayPositions, setOverlayPositions] = useState<Record<string, { left: number; top: number }>>({});
+  const [computedGeoJSON, setComputedGeoJSON] = useState<any>(null);
+
+  // Use refs to store current values for comparison
+  const zoneCardPositionsRef = useRef(zoneCardPositions);
+  const computedGeoJSONRef = useRef(computedGeoJSON);
+  
+  // Update refs when state changes
+  useEffect(() => {
+    zoneCardPositionsRef.current = zoneCardPositions;
+  }, [zoneCardPositions]);
+  
+  useEffect(() => {
+    computedGeoJSONRef.current = computedGeoJSON;
+  }, [computedGeoJSON]);
+
+  // Stable callback functions to prevent infinite re-renders
+  const handleZoneCardPositionsChange = useCallback((positions: Record<string, { left: number; top: number }>) => {
+    // Only update if positions actually changed
+    const currentString = JSON.stringify(zoneCardPositionsRef.current);
+    const newString = JSON.stringify(positions);
+    if (currentString !== newString) {
+      setZoneCardPositions(positions);
+    }
+  }, []);
+
+  const handleComputedGeoJSONChange = useCallback((geoJSON: any) => {
+    // Only update if geoJSON actually changed
+    const currentString = JSON.stringify(computedGeoJSONRef.current);
+    const newString = JSON.stringify(geoJSON);
+    if (currentString !== newString) {
+      setComputedGeoJSON(geoJSON);
+    }
+  }, []);
 
   const personas = [
     { name: 'Maria Rodriguez', icon: '👩‍🌾', color: 'text-tan', bgColor: 'bg-cream', borderColor: 'border-tan' },
@@ -148,6 +184,26 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
       dataType: 'Dormant Season'
     }
   ];
+
+  // Memoize monthlyData to prevent recreation on every render
+  const memoizedMonthlyData = useMemo(() => {
+    console.log('Recalculating memoizedMonthlyData for timeSlider:', timeSlider);
+    return monthlyData.map((month, monthIndex) => ({
+      month: month.month,
+      zoneValues: month.zoneColors.map((color, zoneIndex) => {
+        // Convert Tailwind color classes to NDVI values with deterministic randomness
+        // Use month and zone index to create consistent values
+        const seed = monthIndex * 10 + zoneIndex;
+        const random = (Math.sin(seed) + 1) / 2; // Deterministic "random" between 0-1
+        
+        if (color.includes('green')) return 0.7 + random * 0.2; // 0.7-0.9
+        if (color.includes('yellow')) return 0.4 + random * 0.3; // 0.4-0.7
+        if (color.includes('red')) return 0.1 + random * 0.3; // 0.1-0.4
+        if (color.includes('gray')) return 0.2 + random * 0.2; // 0.2-0.4
+        return 0.5; // default
+      })
+    }));
+  }, [monthlyData, timeSlider]); // Recalculate when monthlyData or timeSlider changes
 
   const typewriterMessages = {
     name: "Hi there! I'm C.L.I.M.A., your agricultural intelligence assistant. What's your name?",
@@ -531,17 +587,9 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 <InteractiveFarmMap 
                   height="100vh"
                   initialMonth={timeSlider}
-                  monthlyData={monthlyData.map(month => ({
-                    month: month.month,
-                    zoneValues: month.zoneColors.map(color => {
-                      // Convert Tailwind color classes to NDVI values
-                      if (color.includes('green')) return 0.7 + Math.random() * 0.2; // 0.7-0.9
-                      if (color.includes('yellow')) return 0.4 + Math.random() * 0.3; // 0.4-0.7
-                      if (color.includes('red')) return 0.1 + Math.random() * 0.3; // 0.1-0.4
-                      if (color.includes('gray')) return 0.2 + Math.random() * 0.2; // 0.2-0.4
-                      return 0.5; // default
-                    })
-                  }))}
+                  monthlyData={memoizedMonthlyData}
+                  onZoneCardPositionsChange={handleZoneCardPositionsChange}
+                  onComputedGeoJSONChange={handleComputedGeoJSONChange}
                 />
               </div>
             </div>
@@ -568,9 +616,22 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10"
+                className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-0"
+                style={{ 
+                  pointerEvents: 'none',
+                  maxWidth: '600px',
+                  width: '90vw'
+                }}
               >
-                <div className="bg-brown/90 backdrop-blur-sm text-cream p-4 rounded-lg shadow-lg">
+                <div 
+                  className="text-cream p-4 rounded-lg"
+                  style={{ 
+                    pointerEvents: 'none',
+                    width: '100%',
+                    background: 'transparent',
+                    boxShadow: 'none'
+                  }}
+                >
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <Calendar className="w-5 h-5 text-cream" />
@@ -581,19 +642,24 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                     </div>
                   </div>
                   
-                  <div className="relative">
+                  <div className="relative" style={{ pointerEvents: 'auto' }}>
                     <input
                       type="range"
                       min="0"
                       max="11"
                       value={timeSlider}
-                      onChange={(e) => setTimeSlider(parseInt(e.target.value))}
+                      onChange={(e) => {
+                        const newValue = parseInt(e.target.value);
+                        console.log('Time slider changed to:', newValue, 'Month:', monthlyData[newValue]?.month);
+                        setTimeSlider(newValue);
+                      }}
                       className="w-full h-3 bg-cream/20 rounded-lg appearance-none cursor-pointer slider"
                       style={{
-                        background: `linear-gradient(to right, #10b981 0%, #10b981 ${(timeSlider / 11) * 100}%, #6b7280 ${(timeSlider / 11) * 100}%, #6b7280 100%)`
+                        background: `linear-gradient(to right, #10b981 0%, #10b981 ${(timeSlider / 11) * 100}%, #6b7280 ${(timeSlider / 11) * 100}%, #6b7280 100%)`,
+                        pointerEvents: 'auto'
                       }}
                     />
-                    <div className="flex justify-between text-xs text-cream/75 mt-3">
+                    <div className="flex justify-between text-xs text-cream/75 mt-3" style={{ pointerEvents: 'none' }}>
                       {monthlyData.map((_, index) => (
                         <span key={index} className={`${index === timeSlider ? 'font-bold text-green' : ''} transition-colors`}>
                           {monthlyData[index].month.slice(0, 3)}
@@ -814,6 +880,19 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
           </motion.div>
         )}
       </AnimatePresence>
+      
+      {/* Zone Cards - Rendered at app level to avoid z-index issues */}
+      {currentStep === 'results' && (
+        <ZoneCards
+          zoneCardPositions={zoneCardPositions}
+          computedGeoJSON={computedGeoJSON}
+          setActiveField={setActiveField}
+          setOverlayPositions={setOverlayPositions}
+          monthlyData={monthlyData}
+          monthIndex={timeSlider}
+          overlayPositions={overlayPositions}
+        />
+      )}
     </div>
   );
 }

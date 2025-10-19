@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import turfCentroid from '@turf/centroid';
@@ -15,6 +15,8 @@ interface Props {
   initialMonth?: number;
   fieldGeoJSON?: FeatureCollection;
   height?: string;
+  onZoneCardPositionsChange?: (positions: Record<string, { left: number; top: number }>) => void;
+  onComputedGeoJSONChange?: (geoJSON: any) => void;
 }
 
 const SAMPLE_FIELDS: FeatureCollection = {
@@ -70,13 +72,21 @@ export default function InteractiveFarmMap({
   ],
   initialMonth = 4,
   fieldGeoJSON = SAMPLE_FIELDS,
-  height = '600px'
+  height = '600px',
+  onZoneCardPositionsChange,
+  onComputedGeoJSONChange
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [monthIndex, setMonthIndex] = useState(initialMonth);
   const [hover, setHover] = useState<{ x: number; y: number; html: string } | null>(null);
+
+  // Sync internal monthIndex with initialMonth prop changes
+  useEffect(() => {
+    console.log('InteractiveFarmMap: initialMonth changed to:', initialMonth);
+    setMonthIndex(initialMonth);
+  }, [initialMonth]);
   const [activeField, setActiveField] = useState<Feature<Polygon> | null>(null);
   const [overlayPositions, setOverlayPositions] = useState<Record<string, { left: number; top: number }>>({});
   const [zoneCardPositions, setZoneCardPositions] = useState<Record<string, { left: number; top: number }>>({});
@@ -91,6 +101,7 @@ export default function InteractiveFarmMap({
 
   // sample monthly zoneValues if provided; if not, fallback to per-feature property 'ndvi'
   const computedGeoJSON = useMemo(() => {
+    console.log('Computing GeoJSON for monthIndex:', monthIndex, 'zoneValues:', monthlyData?.[monthIndex]?.zoneValues);
     const clone = JSON.parse(JSON.stringify(fieldGeoJSON)) as FeatureCollection;
     const zoneVals = monthlyData?.[monthIndex]?.zoneValues;
     clone.features = clone.features.map((f: any, i: number) => {
@@ -102,6 +113,43 @@ export default function InteractiveFarmMap({
     });
     return clone;
   }, [fieldGeoJSON, monthIndex, monthlyData]);
+
+  // Notify parent of computed GeoJSON changes - use deep comparison to prevent infinite loops
+  const prevComputedGeoJSON = useRef<any>(null);
+  const prevMonthIndex = useRef(monthIndex);
+  const isInitialRender = useRef(true);
+  
+  useEffect(() => {
+    if (onComputedGeoJSONChange && !isInitialRender.current) {
+      const currentString = JSON.stringify(computedGeoJSON);
+      const prevString = JSON.stringify(prevComputedGeoJSON.current);
+      
+      // Only call callback if GeoJSON actually changed or monthIndex changed
+      if (currentString !== prevString || prevMonthIndex.current !== monthIndex) {
+        prevComputedGeoJSON.current = computedGeoJSON;
+        prevMonthIndex.current = monthIndex;
+        onComputedGeoJSONChange(computedGeoJSON);
+      }
+    }
+    isInitialRender.current = false;
+  }, [computedGeoJSON, monthIndex]);
+
+  // Notify parent of zone card position changes - use deep comparison to prevent infinite loops
+  const prevZoneCardPositions = useRef<any>(null);
+  const isInitialZoneRender = useRef(true);
+  
+  useEffect(() => {
+    if (onZoneCardPositionsChange && !isInitialZoneRender.current) {
+      const currentString = JSON.stringify(zoneCardPositions);
+      const prevString = JSON.stringify(prevZoneCardPositions.current);
+      
+      if (currentString !== prevString) {
+        prevZoneCardPositions.current = zoneCardPositions;
+        onZoneCardPositionsChange(zoneCardPositions);
+      }
+    }
+    isInitialZoneRender.current = false;
+  }, [zoneCardPositions]);
 
   // init map once
   useEffect(() => {
@@ -313,12 +361,12 @@ export default function InteractiveFarmMap({
     }
 
     // reposition overlays for activeField(s)
-    if (activeField) {
+    if (activeField && activeField.properties) {
       try {
         const centroid = turfCentroid(activeField as any);
         const [lng, lat] = centroid.geometry.coordinates;
         const p = m.project([lng, lat]);
-        setOverlayPositions(prev => ({ ...prev, [activeField.properties.id]: { left: p.x, top: p.y } }));
+        setOverlayPositions(prev => ({ ...prev, [activeField.properties!.id]: { left: p.x, top: p.y } }));
       } catch (err) {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,17 +392,30 @@ export default function InteractiveFarmMap({
       });
       if (Object.keys(newPos).length) setOverlayPositions(prev => ({ ...prev, ...newPos }));
 
-      // Update zone card positions
+      // Update zone card positions - only if positions have actually changed
       const newZonePositions: Record<string, { left: number; top: number }> = {};
+      let positionsChanged = false;
+      
       computedGeoJSON.features.forEach((f: any) => {
         try {
           const centroid = turfCentroid(f);
           const [lng, lat] = centroid.geometry.coordinates;
           const p = m.project([lng, lat]);
-          newZonePositions[f.properties.id] = { left: p.x, top: p.y };
+          const newPos = { left: p.x, top: p.y };
+          newZonePositions[f.properties.id] = newPos;
+          
+          // Check if position actually changed
+          const currentPos = zoneCardPositions[f.properties.id];
+          if (!currentPos || Math.abs(currentPos.left - newPos.left) > 5 || Math.abs(currentPos.top - newPos.top) > 5) {
+            positionsChanged = true;
+          }
         } catch (err) {}
       });
-      setZoneCardPositions(newZonePositions);
+      
+      // Only update if positions actually changed
+      if (positionsChanged) {
+        setZoneCardPositions(newZonePositions);
+      }
     };
     m.on('move', onMove);
     m.on('zoom', onMove);
@@ -375,26 +436,67 @@ export default function InteractiveFarmMap({
             left: 0,
             right: 0,
             bottom: 0,
-            zIndex: 105,
+            zIndex: 99998,
             pointerEvents: 'auto'
           }}
           onClick={() => {
             setActiveField(null);
-            setOverlayPositions({});
+            setOverlayPositions(() => ({}));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// Export zone cards as a separate component to render at app level
+export function ZoneCards({ 
+  zoneCardPositions, 
+  computedGeoJSON, 
+  setActiveField, 
+  setOverlayPositions,
+  monthlyData,
+  monthIndex,
+  overlayPositions
+}: {
+  zoneCardPositions?: Record<string, { left: number; top: number }>;
+  computedGeoJSON?: any;
+  setActiveField: (field: any) => void;
+  setOverlayPositions: (fn: (prev: Record<string, { left: number; top: number }>) => Record<string, { left: number; top: number }>) => void;
+  monthlyData?: any[];
+  monthIndex?: number;
+  overlayPositions?: Record<string, { left: number; top: number }>;
+}) {
+  return (
+    <>
+      {/* Click outside to close popup */}
+      {overlayPositions && Object.keys(overlayPositions).length > 0 && (
+        <div 
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 999999,
+            pointerEvents: 'auto'
+          }}
+          onClick={() => {
+            setActiveField(null);
+            setOverlayPositions(() => ({}));
           }}
         />
       )}
 
-
-      {/* Zone Indicator Cards */}
-      {Object.entries(zoneCardPositions).map(([id, pos]) => {
-        const f = (computedGeoJSON.features as any[]).find(ff => String(ff.properties.id) === String(id));
+      {/* Zone Indicator Cards - Rendered at app level */}
+      {zoneCardPositions && Object.entries(zoneCardPositions).map(([id, pos]) => {
+        const f = (computedGeoJSON?.features as any[])?.find(ff => String(ff.properties.id) === String(id));
         if (!f) return null;
         
         return (
           <div key={`zone-${id}`} style={{
-            position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-50%)',
-            zIndex: 100, pointerEvents: 'auto'
+            position: 'fixed', left: pos.left, top: pos.top, transform: 'translate(-50%,-50%)',
+            zIndex: 999999, pointerEvents: 'auto'
           }}>
             <div 
               onClick={(e) => {
@@ -436,23 +538,15 @@ export default function InteractiveFarmMap({
         );
       })}
 
-      {/* hover tooltip (simple) */}
-      {hover && (
-        <div style={{
-          position: 'absolute', zIndex: 60, pointerEvents: 'none',
-          left: hover.x, top: hover.y, transform: 'translate(-8px,-100%)',
-          background: 'rgba(255,255,255,0.98)', padding: '8px 10px', borderRadius: 8, boxShadow: '0 6px 18px rgba(11,12,16,0.28)'
-        }} dangerouslySetInnerHTML={{ __html: hover.html }} />
-      )}
-
-      {/* anchored React overlay card for active field */}
-      {Object.entries(overlayPositions).map(([id, pos]) => {
-        const f = (computedGeoJSON.features as any[]).find(ff => String(ff.properties.id) === String(id));
+      {/* Popup Window - Rendered at app level */}
+      {overlayPositions && Object.entries(overlayPositions).map(([id, pos]) => {
+        const position = pos as { left: number; top: number };
+        const f = (computedGeoJSON?.features as any[])?.find(ff => String(ff.properties.id) === String(id));
         if (!f) return null;
         
         // Generate detailed insights based on zone and current month
         const currentNDVI = Number(f.properties._ndvi_display);
-        const monthName = monthlyData[monthIndex]?.month || 'January';
+        const monthName = monthlyData?.[monthIndex || 0]?.month || 'January';
         
         // Dynamic insights based on NDVI and season
         const getZoneInsight = (zoneId: number, ndvi: number, month: string) => {
@@ -534,10 +628,15 @@ export default function InteractiveFarmMap({
         
         const insight = getZoneInsight(f.properties.id, currentNDVI, monthName);
         
+        // Determine popup direction based on zone ID
+        const zoneId = parseInt(id);
+        const shouldOpenDownward = zoneId === 1 || zoneId === 2;
+        const transform = shouldOpenDownward ? 'translate(-50%, 20%)' : 'translate(-50%,-120%)';
+        
         return (
           <div key={id} style={{
-            position: 'absolute', left: pos.left, top: pos.top, transform: 'translate(-50%,-120%)',
-            zIndex: 110, pointerEvents: 'auto'
+            position: 'fixed', left: position.left, top: position.top, transform: transform,
+            zIndex: 1000000, pointerEvents: 'auto'
           }}>
             <div style={{ width: 320, background: '#0b1320', color: '#fff', padding: 16, borderRadius: 12, boxShadow: '0 12px 32px rgba(2,6,23,0.8)', position: 'relative' }}>
               {/* Close Button */}
@@ -651,8 +750,6 @@ export default function InteractiveFarmMap({
           </div>
         );
       })}
-
-
-    </div>
+    </>
   );
 }
