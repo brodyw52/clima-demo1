@@ -432,7 +432,8 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setCurrentStep('results')}
-                  className="bg-cream border-2 border-brown text-brown hover:bg-brown px-8 py-3 rounded-full text-lg font-semibold transition-colors"
+                  className="bg-cream border-2 border-brown text-brown hover:bg-brown px-8 py-3 rounded-full text-lg font-semibold"
+                  style={{ transition: 'background-color 0.3s ease, color 0.3s ease' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#F7F3E8';
                   }}
