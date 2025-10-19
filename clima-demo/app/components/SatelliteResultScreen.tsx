@@ -421,16 +421,103 @@ export default function SatelliteResultScreen({ onClose }: SatelliteResultScreen
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.6 }}
-          className="relative flex-1 max-w-4xl"
+          className="relative flex-1 max-w-4xl flex flex-col"
         >
-          {/* Satellite Image - Takes up most of remaining space */}
+          {/* Weather Data Section - Above Image */}
+          <motion.div
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="w-full bg-white/95 backdrop-blur-sm rounded-xl p-4 mb-4 shadow-lg border border-blue/20"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-lg font-bold text-brown flex items-center gap-2">
+                🌤️ Weather Conditions
+              </h3>
+              <span className="text-sm text-gray-600">Updated 2 min ago</span>
+            </div>
+            
+            {/* Current Weather Row */}
+            <div className="grid grid-cols-4 gap-4 mb-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600">72°F</div>
+                <div className="text-xs text-gray-600">Temperature</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">45%</div>
+                <div className="text-xs text-gray-600">Humidity</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-gray-600">8 mph</div>
+                <div className="text-xs text-gray-600">Wind Speed</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-yellow-600">0.2"</div>
+                <div className="text-xs text-gray-600">Rainfall</div>
+              </div>
+            </div>
+
+            {/* 7-Day Farming Forecast */}
+            <div className="border-t pt-3">
+              <div className="text-sm font-semibold text-brown mb-2">7-Day Farming Forecast</div>
+              <div className="flex gap-1 overflow-x-auto">
+                {[
+                  { day: 'Today', temp: '72°', farming: '🌱 Plant', risk: 'Low' },
+                  { day: 'Mon', temp: '68°', farming: '🚜 Spray', risk: 'Low' },
+                  { day: 'Tue', temp: '75°', farming: '🌱 Plant', risk: 'Low' },
+                  { day: 'Wed', temp: '78°', farming: '💧 Irrigate', risk: 'Med' },
+                  { day: 'Thu', temp: '73°', farming: '⛈️ Avoid', risk: 'High' },
+                  { day: 'Fri', temp: '69°', farming: '🌧️ Wait', risk: 'High' },
+                  { day: 'Sat', temp: '71°', farming: '🌱 Plant', risk: 'Low' }
+                ].map((forecast, index) => (
+                  <div key={index} className="flex-shrink-0 text-center p-2 bg-gray-50 rounded-lg min-w-[70px]">
+                    <div className="text-xs font-semibold text-brown">{forecast.day}</div>
+                    <div className="text-sm font-bold text-gray-700">{forecast.temp}</div>
+                    <div className="text-xs text-green-600 mb-1">{forecast.farming}</div>
+                    <div className={`text-xs px-1 py-0.5 rounded ${
+                      forecast.risk === 'Low' ? 'bg-green-100 text-green-700' :
+                      forecast.risk === 'Med' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
+                    }`}>
+                      {forecast.risk}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Farming Weather Alerts */}
+            <div className="border-t pt-3 mt-3">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-sm font-semibold text-brown">Farming Alerts</span>
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-green-600">✅</span>
+                  <span className="text-gray-700">Optimal conditions for planting</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-yellow-600">⚠️</span>
+                  <span className="text-gray-700">Heavy rain expected Thursday - plan accordingly</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-blue-600">💡</span>
+                  <span className="text-gray-700">Good wind conditions for spraying</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Satellite Image - Takes up remaining space */}
+          <div className="relative flex-1">
           <img
             src="/satellite-image.png"
             alt="Satellite Image"
-            className="w-full h-[95vh] object-contain rounded-lg shadow-2xl"
+              className="w-full h-full object-contain rounded-lg shadow-2xl"
             style={{
               maxWidth: '100%',
-              maxHeight: '95vh',
+                maxHeight: '100%',
               width: 'auto',
               height: 'auto',
               userSelect: 'none',
@@ -466,6 +553,7 @@ export default function SatelliteResultScreen({ onClose }: SatelliteResultScreen
               {segmentNumber}
             </motion.button>
           ))}
+          </div>
         </motion.div>
       </div>
 
