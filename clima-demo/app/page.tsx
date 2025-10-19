@@ -122,15 +122,6 @@ export default function Home() {
             Transform your farm with NASA-powered analytics. Predict weather disasters, 
             optimize crop selection, and maximize profits with real-time intelligence.
           </p>
-          
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setShowDemo(true)}
-            className="bg-green hover:bg-brown text-cream px-8 py-4 rounded-full text-lg font-semibold transition-colors shadow-lg"
-          >
-            Try the Demo
-          </motion.button>
         </motion.div>
 
         <motion.div

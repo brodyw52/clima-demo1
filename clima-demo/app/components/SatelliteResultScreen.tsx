@@ -290,7 +290,16 @@ export default function SatelliteResultScreen({ onClose }: SatelliteResultScreen
       >
         <button
           onClick={onClose}
-          className="bg-white/90 backdrop-blur-sm border-2 border-brown text-brown hover:bg-brown hover:text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors shadow-lg flex items-center gap-2"
+          className="bg-white/90 backdrop-blur-sm border-2 border-brown text-brown hover:bg-brown px-4 py-2 rounded-full text-sm font-semibold transition-colors shadow-lg flex items-center gap-2"
+          style={{
+            '--hover-text-color': '#F7F3E8'
+          } as React.CSSProperties}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = '#F7F3E8';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = '#8B4513';
+          }}
         >
           <span className="text-lg">←</span>
           Back

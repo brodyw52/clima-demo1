@@ -432,7 +432,13 @@ export default function EnhancedDemo({ onClose }: EnhancedDemoProps) {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setCurrentStep('results')}
-                  className="bg-cream border-2 border-brown text-brown hover:bg-brown hover:text-cream px-8 py-3 rounded-full text-lg font-semibold transition-colors"
+                  className="bg-cream border-2 border-brown text-brown hover:bg-brown px-8 py-3 rounded-full text-lg font-semibold transition-colors"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#F7F3E8';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#8B4513';
+                  }}
                 >
                   View Analysis
                 </motion.button>
